@@ -1,5 +1,7 @@
 # Wise Memory — Self-Improvement Memory (`wisemem`)
 
+[FAQ](docs/FAQ.md) · [Benchmark and limitations](docs/BENCHMARK.md) · [Agent integrations](docs/INTEGRATIONS.md) · [LLM guide](llms.txt)
+
 **An experiment log for changes that are measured by a test.** Before you run the test, you write down which cases your change should fix. After the run, the log computes what was fixed, missed and regressed against a baseline run, and records whether you kept or dropped the change. A dropped attempt stays in the log, so the next person (or agent) can query what was already tried on the same file, case or problem before starting over.
 
 The shape follows the memory of attempted edits in [arXiv:2611.18856](https://arxiv.org/abs/2611.18856). It is one zero-dependency Python 3.11+ package (`wisemem`) exposing the core CLI (`wisemem`) plus opt-in companion tools for coding-agent hooks (`wisemem-agent`), confined MCP (`wisemem-mcp`), eval & test-runner converters (`wisemem-convert`), model-upgrade planning (`wisemem-agent upgrade-plan`), and self-hosted team sync (`wisemem-server`).

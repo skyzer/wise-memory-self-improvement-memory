@@ -1,0 +1,23 @@
+# Wise Memory — Self-Improvement Memory (wisemem)
+
+> Wise Memory is an MIT-licensed Python 3.11+ experiment log for coding agents. It records predicted fixes, measured regressions and decisions to keep or drop changes. The core CLI uses the standard library. The default store is ./sim-log, separate from agent memory and test reports.
+
+## Start here
+
+- [README and installation](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/README.md): From a clone, run `python -m pip install -e .` in a virtual environment. Run `wisemem scan` in a standalone Git checkout. It reads Git history and manifests without writing files. Hotspots are historical clues, not measured regressions.
+- [Questions and examples](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/docs/FAQ.md): Failed fixes, model upgrades, context bloat, memory choices, the research paper and CI gates.
+- [Worked example](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/docs/EXPLAINER.md): A steady pass count can hide a new failure.
+
+## Workflows
+
+- [Remember dropped fixes](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/README.md#quickstart): Predict a change before testing, then compare baseline and candidate reports. Record the decision with `wisemem-agent record` and a note. Only recorded attempts in a shared store are visible to another session.
+- [Review old workarounds](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/docs/INTEGRATIONS.md): `wisemem-agent upgrade-plan` flags kept workarounds that still need verification under the current model. Recheck the affected cases before editing CLAUDE.md or AGENTS.md. Use WISEMEM_MODEL when the active model is invisible to detection.
+- [Control hook context](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/AGENTS.md): Clean risk-only text checks emit zero bytes. Gemini JSON hooks emit {}. Claude Code and Gemini CLI support native pre-edit hooks. Codex has a native startup hook. Skills and instructions depend on agent behavior.
+- [Use existing memory](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/docs/INTEGRATIONS.md): Keep Mem0, Honcho, Zep, Letta, Hindsight, LangMem, Supermemory, Cognee, claude-mem, OpenMemory or MEMORY.md. Use a separate store for test evidence. For local read-only MCP access, run `wisemem-mcp --store ./sim-log --read-only`.
+- [Require a CI check](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/docs/examples/wisemem-pr-check.yml): `wisemem check <attempt> --fail-on-regression` distinguishes new failures from existing ones. Use JUnit XML, including Vitest JUnit output, or convert go test -json reports with wisemem-convert.
+
+## Evidence and limits
+
+- [Benchmark and methodology](https://github.com/skyzer/wise-memory-self-improvement-memory/blob/main/docs/BENCHMARK.md): 86 isolated Codex trials on one model comprised 70 controlled runs and 16 open-source replays. Ten repository scans were separate. Briefings used curated notes in the initial prompt. Forcing manual `wisemem why` lookups when all tests were already local added 23.0% total tokens and 80.0% shell calls. One of two briefed OpenClaw trials still regressed. Live hook latency and the risk-only filter were not benchmarked.
+- [Per-trial summaries and scan data](https://github.com/skyzer/wise-memory-self-improvement-memory/tree/main/benchmarks/results): Saved metrics and outcomes, without full transcripts.
+- [Research inspiration](https://arxiv.org/abs/2611.18856): Wise Memory independently applies the paper's idea of recording predictions and outcomes. Its results are separate from the paper's experiments.
