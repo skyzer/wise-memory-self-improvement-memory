@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="398" viewBox="0 0 860 398" role="img" aria-labelledby="title desc">
+  <title id="title">Wise Memory v1.1.0 Hook Stdout Byte Overhead (200-Attempt Store)</title>
+  <desc id="desc">Risk-only pre-edit hooks emit 0 B on clean files (-100.00%) and 796 B on flagged files (-80.09% vs capped all-mode 3997 B; -82.02% vs standalone why 4428 B).</desc>
+  <rect width="860" height="398" rx="12" fill="#0b1120" stroke="#1f2937" stroke-width="1"/>
+  <text x="28" y="38" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="18" font-weight="700">Risk-Only Hook Stdout Overhead (200-Attempt Store)</text>
+  <text x="28" y="58" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12">Exact UTF-8 stdout bytes emitted by pre-edit vs. capped --mode all and standalone wisemem why (v1.1.0, 2026-12-29)</text>
+  <rect x="652" y="20" width="180" height="28" rx="14" fill="#064e3b"/>
+  <text x="742" y="38" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">-82.02% vs why · 0 B clean</text>
+  <rect x="20" y="74" width="820" height="248" rx="8" fill="#111827" stroke="#1f2937" stroke-width="1"/>
+  <text x="36" y="109" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600">Clean file · risk-only (default)</text>
+  <rect x="270" y="94" width="430" height="20" rx="4" fill="#1e293b"/>
+  <rect x="270" y="94" width="4.0" height="20" rx="4" fill="#10b981"/>
+  <text x="712" y="108" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">0 B</text>
+  <text x="282.0" y="108" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">-100.00%</text>
+  <text x="36" y="147" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400">Clean file · pre-edit --mode all</text>
+  <rect x="270" y="132" width="430" height="20" rx="4" fill="#1e293b"/>
+  <rect x="270" y="132" width="339.8" height="20" rx="4" fill="#64748b"/>
+  <text x="712" y="146" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">3,499 B</text>
+  <text x="826" y="146" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">capped 4k</text>
+  <text x="36" y="185" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400">Clean file · standalone wisemem why</text>
+  <rect x="270" y="170" width="430" height="20" rx="4" fill="#1e293b"/>
+  <rect x="270" y="170" width="331.0" height="20" rx="4" fill="#64748b"/>
+  <text x="712" y="184" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">3,409 B</text>
+  <text x="826" y="184" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">uncapped</text>
+  <line x1="34" y1="198" x2="826" y2="198" stroke="#1f2937" stroke-dasharray="4 4"/>
+  <text x="36" y="223" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="600">Flagged file · risk-only (default)</text>
+  <rect x="270" y="208" width="430" height="20" rx="4" fill="#1e293b"/>
+  <rect x="270" y="208" width="77.3" height="20" rx="4" fill="#10b981"/>
+  <text x="712" y="222" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">796 B</text>
+  <text x="355.3" y="222" fill="#6ee7b7" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700">-80.09% vs all · -82.02% vs why</text>
+  <text x="36" y="261" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400">Flagged file · pre-edit --mode all</text>
+  <rect x="270" y="246" width="430" height="20" rx="4" fill="#1e293b"/>
+  <rect x="270" y="246" width="388.1" height="20" rx="4" fill="#f59e0b"/>
+  <text x="712" y="260" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">3,997 B</text>
+  <text x="826" y="260" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">capped 4k</text>
+  <text x="36" y="299" fill="#f8fafc" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400">Flagged file · standalone wisemem why</text>
+  <rect x="270" y="284" width="430" height="20" rx="4" fill="#1e293b"/>
+  <rect x="270" y="284" width="430.0" height="20" rx="4" fill="#f59e0b"/>
+  <text x="712" y="298" fill="#f8fafc" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">4,428 B</text>
+  <text x="826" y="298" text-anchor="end" fill="#94a3b8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5">uncapped</text>
+  <text x="28" y="346" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11">Source: benchmarks/results/hooks_benchmark.json (n=50 in-process / n=15 subprocess).</text>
+  <text x="28" y="364" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="11">Flagged risk-only median latency: 12.89 ms in-process / 79.81 ms subprocess (byte reduction, not a latency speedup).</text>
+  <text x="28" y="382" fill="#94a3b8" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="10.5">Silent stdout: 0 B in text / Claude / Codex hooks; 3 B ({}\n, 0 context chars) in Gemini JSON hooks.</text>
+</svg>

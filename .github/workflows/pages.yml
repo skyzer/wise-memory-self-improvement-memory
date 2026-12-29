@@ -1,11 +1,9 @@
-name: Deploy Static Site to GitHub Pages
+name: Deploy Static Site to GitHub Pages (Manual Fallback)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "site/**"
-      - ".github/workflows/pages.yml"
+  # Primary production hosting for https://wisemem.ai is Cloudflare Pages (site/).
+  # Keep this GitHub Pages workflow manual-only so pushes to main stay green when
+  # GitHub Pages is not enabled in repository Settings.
   workflow_dispatch:
 
 permissions:
@@ -24,6 +22,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

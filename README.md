@@ -28,6 +28,15 @@ wisemem-agent init --apply              # wires universal AGENTS.md + project-lo
 wisemem-agent init --scope both --apply # also wires global hooks (~/.claude, ~/.codex, ~/.gemini) + SKILL.md (OpenClaw, Hermes, Pi, OpenCode, Goose)
 ```
 
+You can also install the skill directly via Agent Skills CLI or Claude Code plugin marketplace:
+
+```bash
+npx skills add skyzer/wise-memory-self-improvement-memory
+# Or inside Claude Code:
+# /plugin marketplace add skyzer/wise-memory-self-improvement-memory
+# /plugin install wisemem@wisemem
+```
+
 From that point on, switching between **Claude Code**, **Codex**, **Gemini CLI**, **Antigravity (Gemini Neon)**, **OpenClaw**, **Hermes**, **Pi**, **OpenCode**, **Goose**, **Kimi Code**, **Grok CLI**, **Cursor**, **Windsurf**, **Continue**, **Aider**, or any other model/agent (via generic env vars like `OLLAMA_MODEL`, `OPENROUTER_MODEL`, `DEEPSEEK_MODEL`, `QWEN_MODEL`, `XAI_MODEL`, `AGENT_MODEL`, `LLM_MODEL`, `WISEMEM_MODEL`) works without manual model flags:
 - **Automatic model-switch & upgrade detection:** `wisemem-agent record` stamps `(harness, model, effort)` using `--model` / `WISEMEM_MODEL` override → hook stdin `model` payload (when the harness supplies one) → harness/provider env vars → the harness's configured default model in local config (`source: "home-config"`; if an ephemeral in-session `/model` switch neither updates config/env nor passes stdin `model`, pass `--model` or `WISEMEM_MODEL`). When you switch models or harnesses later, `wisemem-agent session-start`, `wisemem-agent pre-edit`, and `wisemem-agent upgrade-plan` (no `--reference` required) detect kept workarounds that carry a different recorded `model` label/instrument and have not yet been re-verified by a strictly later clean kept run under the detected model.
 - **Low-noise / risk-only gating by default:** removes routine manual `wisemem why` lookups on unflagged files, and `pre-edit` & `session-start` emit **0 bytes** (`3 bytes` = `{}\n` with 0 context characters for Gemini JSON hooks) when `./sim-log` is absent or no dropped attempts, audit-flagged kept attempts, or unverified cross-model drift apply — cutting clean-file stdout by **100.00%** (vs. both capped `pre-edit --mode all` and standalone `wisemem why`) and flagged-file stdout (`796 B` / `794` context chars) by **80.09%** vs. capped `pre-edit --mode all` (`3,997 B`) and **82.02%** vs. standalone `wisemem why` (`4,428 B`) on a 200-attempt store (`12.890 ms` in-process / `79.810 ms` subprocess median; see [`docs/BENCHMARK.md`](docs/BENCHMARK.md)).
@@ -52,6 +61,11 @@ Wise Memory is **not** a replacement for agent memory — it is the **missing ex
 See [`docs/EXPLAINER.md`](docs/EXPLAINER.md) for full scenarios and [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md) for side-by-side coexistence across all 10+ memory ecosystems, coding agents, and eval platforms.
 
 ## Before vs. After Wise Memory (86 Live Agent Trials + 10 Real Repos)
+
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="site/assets/benchmark-light.svg">
+  <img alt="Wise Memory v1.1.0 risk-only hook stdout byte overhead on a 200-attempt store: 0 B on clean files (-100.00%) and 796 B on flagged files (-80.09% vs capped all-mode, -82.02% vs standalone wisemem why)." src="site/assets/benchmark-dark.svg">
+</picture>
 
 Measured across **86 isolated `codex exec` runs** (`gpt-6.1-terra`): **16 trials on 4 real public open-source repos** (>547k combined stars: **OpenClaw**, **FastAPI**, **Pydantic**, **HTTPX** — replaying actual historical reverted PRs with Vitest `--reporter=json` / `pytest`) + **70 trials on 10 Python fixtures**, plus Day-1 `wisemem scan` across **10 real repos** (OpenClaw, FastAPI, Pydantic, HTTPX, **Skysay**, and 5 **Unigox** production services). Runners & saved JSON live in [`benchmarks/`](benchmarks/) and [`docs/BENCHMARK.md`](docs/BENCHMARK.md).
 

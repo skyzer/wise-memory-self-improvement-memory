@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Wise Memory Documentation & FAQ
+    url: https://wisemem.ai/docs/faq
+    about: Check common questions about hooks, model switching, and memory coexistence.
+  - name: Benchmarks & Limitations
+    url: https://wisemem.ai/docs/benchmark
+    about: Review empirical methodology, live hook timings, and known limits.

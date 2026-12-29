@@ -1,0 +1,25 @@
+{
+  "name": "wisemem",
+  "displayName": "Wise Memory (wisemem)",
+  "version": "1.1.0",
+  "description": "Experiment log and model-switch regression guard for coding agents. Records predictions before edits, verifies fixed/missed/regressed test cases against baselines, audits CLAUDE.md/AGENTS.md bloat, and coexists alongside Mem0, Honcho, Zep, Letta, and MEMORY.md.",
+  "author": {
+    "name": "Artur (skyzer)",
+    "url": "https://github.com/skyzer"
+  },
+  "homepage": "https://wisemem.ai",
+  "repository": "https://github.com/skyzer/wise-memory-self-improvement-memory",
+  "license": "MIT",
+  "keywords": [
+    "agent-memory",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "gemini-cli",
+    "openclaw",
+    "mcp",
+    "self-improvement",
+    "regression-testing",
+    "harness-engineering"
+  ]
+}

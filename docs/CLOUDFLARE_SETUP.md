@@ -108,3 +108,27 @@ curl -sSI https://wisemem.ai/ | grep -iE '^(HTTP/|location:)'
 curl -sSI -L --max-redirs 3 "http://www.wisememory.ai/?utm_source=verify" | grep -iE '^(HTTP/|location:)'
 # Expected: ends cleanly at HTTP/2 200 on https://wisemem.ai/?utm_source=verify
 ```
+
+## 6. Deploying `api.wisemem.ai` on Cloudflare Workers Free + D1 (`workers/grader-api/`)
+
+Run the Public Repo Grader (`POST /api/scan`, `GET /api/scan/{owner}/{repo}`), Dynamic SVG Badges (`GET /api/badge/{owner}/{repo}.svg`), and `/healthz` directly on Cloudflare's **Workers Free + D1** tier ($0/mo):
+
+```bash
+cd workers/grader-api
+
+# 1. Create the D1 cache database (once per Cloudflare account)
+npx wrangler d1 create wisemem-grader-cache
+# Paste the returned database_id into workers/grader-api/wrangler.jsonc
+
+# 2. Apply schema migrations to remote D1
+npx wrangler d1 migrations apply wisemem-grader-cache --remote
+
+# 3. (Recommended) Add a public-repo-only GitHub PAT to raise upstream quota from 60/hr -> 5,000/hr
+npx wrangler secret put GITHUB_TOKEN
+
+# 4. Deploy Worker + Custom Domain route (api.wisemem.ai)
+npx wrangler deploy
+```
+
+- **Honest edge scope:** The Workers Free deployment serves only the Public Repo Grader & Dynamic SVG Badges (`/api/scan`, `/api/badge/*.svg`, `/healthz`). Non-grader Cloud Pro/Team routes (`/v1/*`, `/api/orgs/*`, `/mcp`, `/webhooks/*`) intentionally return `501 Not Implemented` so the edge grader never silently shadows the full multi-tenant `cloud/` control plane.
+- **Full `cloud/` SaaS on Cloudflare Containers ($5/mo Workers Paid):** When upgrading to full team sync, GitHub App (`Wise Check`), Model-Upgrade Workbench, Remote MCP, and Stripe billing, enable Cloudflare Workers Paid ($5/mo) and deploy `cloud/Dockerfile` on Cloudflare Containers (or self-host via `docker build -f cloud/Dockerfile -t wisemem-saas .`).

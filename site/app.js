@@ -248,69 +248,25 @@
     return { ok: true, base: parsed.origin + cleanPath };
   }
 
-  function renderGraderResult(container, data, isLive) {
-    container.textContent = "";
-
-    const gradeClass = "grade-pill grade-" + (data.grade || "C");
-    const scorePrefix = typeof data.score === "number" ? "Heuristic score " + data.score + "/100 · " : "";
-    const headerLeft = el("div", { className: "grade-head-left" }, [
-      el("div", { className: gradeClass, textContent: data.grade || "?" }),
-      el("div", null, [
-        el("div", { className: "grade-repo-name", textContent: data.full_name }),
-        el("div", {
-          className: "grade-sub",
-          textContent: scorePrefix + (
-            isLive
-              ? "Live Wise Memory Cloud scan"
-              : (data.note || "Local-first command preview (configure Cloud API endpoint for live public scans)")
-          )
-        })
-      ])
-    ]);
-
-    const runnerText = (data.runners && data.runners.length) ? data.runners.join(", ") : "auto-detected on clone";
-    const headerRight = el("span", {
-      className: isLive ? "badge badge-emerald" : "badge badge-amber",
-      textContent: isLive ? "Heuristic Cloud Grade" : (data.commits_scanned ? "Verified Benchmark Sample" : "Run Locally in 2s")
-    });
-
-    const banner = el("div", { className: "grade-banner" }, [headerLeft, headerRight]);
-    container.appendChild(banner);
-
-    if (data.commits_scanned) {
-      const stats = el("div", { className: "mini-stats" }, [
-        el("div", { className: "mini-stat" }, [
-          el("div", { className: "mini-stat-val", textContent: String(data.reverts) }),
-          el("div", { className: "mini-stat-lbl", textContent: "Revert commits" })
-        ]),
-        el("div", { className: "mini-stat" }, [
-          el("div", { className: "mini-stat-val", textContent: String(data.fixes) }),
-          el("div", { className: "mini-stat-lbl", textContent: "Fix / regression commits" })
-        ]),
-        el("div", { className: "mini-stat" }, [
-          el("div", { className: "mini-stat-val", textContent: String(data.model_prompt_commits) }),
-          el("div", { className: "mini-stat-lbl", textContent: "Model / prompt churn" })
-        ]),
-        el("div", { className: "mini-stat" }, [
-          el("div", { className: "mini-stat-val", textContent: runnerText }),
-          el("div", { className: "mini-stat-lbl", textContent: "Detected test runners" })
-        ])
-      ]);
-      container.appendChild(stats);
-
-      if (data.top_hotspot) {
-        container.appendChild(
-          el("p", { className: "hotspot-line" }, [
-            el("strong", { textContent: "#1 Hotspot flagged: " }),
-            el("code", { textContent: data.top_hotspot })
-          ])
-        );
-      }
+  function resolveBadgeUrl(apiBase, rawBadgeUrl) {
+    if (!apiBase || !rawBadgeUrl) {
+      return "";
     }
+    try {
+      const resolved = new URL(String(rawBadgeUrl), apiBase + "/");
+      if (resolved.origin !== new URL(apiBase).origin) {
+        return "";
+      }
+      return resolved.href;
+    } catch (_err) {
+      return "";
+    }
+  }
 
+  function renderLocalCmdRow(fullName) {
     const localCmd =
-      "tmp=$(mktemp -d) && gh repo clone " + data.full_name + ' "$tmp/repo" && cd "$tmp/repo" && uvx wisemem scan && uvx --from wisemem wisemem-agent prune';
-    const cmdRow = el("div", { className: "cmd-row" }, [
+      "tmp=$(mktemp -d) && gh repo clone " + fullName + ' "$tmp/repo" && cd "$tmp/repo" && uvx wisemem scan && uvx --from wisemem wisemem-agent prune';
+    return el("div", { className: "cmd-row" }, [
       el("div", { className: "cmd-meta" }, [
         el("span", {
           className: "cmd-label",
@@ -323,12 +279,121 @@
       ]),
       el("button", { type: "button", className: "btn-copy", "data-copy": localCmd, textContent: "Copy" })
     ]);
-    container.appendChild(cmdRow);
+  }
+
+  function renderGraderResult(container, data, isLive) {
+    container.textContent = "";
+
+    const gradeClass = "grade-pill grade-" + (data.grade || "C");
+    const scorePrefix = typeof data.score === "number" ? "Heuristic score " + data.score + "/100 · " : "";
+    const isShallow = data.scan_mode === "github_api_shallow";
+    const liveSubtitle = isShallow
+      ? "Live GitHub API shallow scan" + (data.cached ? " (cached)" : "") + (data.partial ? " · partial coverage" : "")
+      : "Live Wise Memory Cloud scan" + (data.cached ? " (cached)" : "");
+    const headerLeft = el("div", { className: "grade-head-left" }, [
+      el("div", { className: gradeClass, textContent: data.grade || "?" }),
+      el("div", null, [
+        el("div", { className: "grade-repo-name", textContent: data.full_name }),
+        el("div", {
+          className: "grade-sub",
+          textContent: scorePrefix + (
+            isLive
+              ? liveSubtitle
+              : (data.note || "Local-first command preview (configure Cloud API endpoint for live public scans)")
+          )
+        })
+      ])
+    ]);
+
+    const runnerText = (data.runners && data.runners.length) ? data.runners.join(", ") : "auto-detected on clone";
+    const headerRight = el("span", {
+      className: isLive ? (data.partial ? "badge badge-amber" : "badge badge-emerald") : "badge badge-amber",
+      textContent: isLive
+        ? (isShallow ? "Shallow API Grade" : "Heuristic Cloud Grade")
+        : (data.commits_scanned ? "Verified Benchmark Sample" : "Run Locally in 2s")
+    });
+
+    const banner = el("div", { className: "grade-banner" }, [headerLeft, headerRight]);
+    container.appendChild(banner);
+
+    if (typeof data.commits_scanned === "number" && (data.commits_scanned > 0 || isLive)) {
+      const stats = el("div", { className: "mini-stats" }, [
+        el("div", { className: "mini-stat" }, [
+          el("div", { className: "mini-stat-val", textContent: String(data.reverts || 0) }),
+          el("div", { className: "mini-stat-lbl", textContent: "Revert commits" })
+        ]),
+        el("div", { className: "mini-stat" }, [
+          el("div", { className: "mini-stat-val", textContent: String(data.fixes || 0) }),
+          el("div", { className: "mini-stat-lbl", textContent: "Fix / regression commits" })
+        ]),
+        el("div", { className: "mini-stat" }, [
+          el("div", { className: "mini-stat-val", textContent: String(data.model_prompt_commits || 0) }),
+          el("div", { className: "mini-stat-lbl", textContent: "Model / prompt churn" })
+        ]),
+        el("div", { className: "mini-stat" }, [
+          el("div", { className: "mini-stat-val", textContent: runnerText }),
+          el("div", { className: "mini-stat-lbl", textContent: "Detected test runners" })
+        ])
+      ]);
+      container.appendChild(stats);
+
+      if (isLive) {
+        const scopeParts = ["Commits scanned: " + String(data.commits_scanned)];
+        if (typeof data.files_inspected_commits === "number") {
+          scopeParts.push("File-detail commits inspected: " + String(data.files_inspected_commits));
+        }
+        if (data.scan_mode) {
+          scopeParts.push("Mode: " + String(data.scan_mode));
+        }
+        if (data.head_sha) {
+          scopeParts.push("HEAD: " + String(data.head_sha).slice(0, 12));
+        }
+        container.appendChild(el("p", { className: "scan-scope-line", textContent: scopeParts.join(" · ") }));
+      }
+
+      if (data.top_hotspot) {
+        container.appendChild(
+          el("p", { className: "hotspot-line" }, [
+            el("strong", { textContent: "#1 Hotspot flagged: " }),
+            el("code", { textContent: data.top_hotspot })
+          ])
+        );
+      }
+    }
+
+    if (Array.isArray(data.warnings) && data.warnings.length > 0) {
+      const warnList = el("ul", { className: "scan-warnings" }, data.warnings.map(function (w) {
+        return el("li", { textContent: String(w) });
+      }));
+      container.appendChild(warnList);
+    }
+
+    if (isLive && data.badge_href) {
+      const previewSrc = data.head_sha
+        ? data.badge_href + "?v=" + encodeURIComponent(String(data.head_sha).slice(0, 12))
+        : data.badge_href;
+      const badgeMd = "[![Wise Memory](" + data.badge_href + ")](https://wisemem.ai/#grader)";
+      const badgeRow = el("div", { className: "badge-preview-row" }, [
+        el("div", { className: "badge-preview-left" }, [
+          el("strong", { textContent: "README Badge:" }),
+          el("img", {
+            className: "badge-preview-img",
+            src: previewSrc,
+            alt: "Wise Memory Grade " + (data.grade || "?") + " for " + data.full_name
+          })
+        ]),
+        el("button", { type: "button", className: "btn-copy", "data-copy": badgeMd, textContent: "Copy Badge Markdown" })
+      ]);
+      container.appendChild(badgeRow);
+    }
+
+    container.appendChild(renderLocalCmdRow(data.full_name));
 
     container.appendChild(
       el("p", {
         className: "disclaimer",
         textContent:
+          data.heuristic_disclaimer ||
           "Heuristic git-history readiness grade (not a measured test evaluation). Git history signals highlight revert and repeat-fix hotspots before you record baseline vs. candidate test runs."
       })
     );
@@ -345,7 +410,58 @@
       return;
     }
 
-    function runScan(slugRaw) {
+    let activeController = null;
+    let requestSeq = 0;
+
+    function cancelInFlight() {
+      requestSeq += 1;
+      if (activeController) {
+        try {
+          activeController.abort();
+        } catch (_err) {
+          // Ignore abort errors on older browsers.
+        }
+        activeController = null;
+      }
+      return requestSeq;
+    }
+
+    function renderLocalSample(slugRaw) {
+      cancelInFlight();
+      const parsed = validateSlug(slugRaw);
+      if (!parsed) {
+        output.textContent = "";
+        output.appendChild(
+          el("div", {
+            className: "error-box",
+            textContent: "Enter a valid GitHub slug like owner/repo (no URLs, whitespace, '..', leading '-', or '.git' suffix)."
+          })
+        );
+        return;
+      }
+      const key = parsed.slug.toLowerCase();
+      if (VERIFIED_SAMPLES[key]) {
+        renderGraderResult(output, VERIFIED_SAMPLES[key], false);
+      } else {
+        renderGraderResult(output, {
+          full_name: parsed.slug,
+          grade: "?",
+          commits_scanned: 0,
+          runners: [],
+          note: "No Cloud API configured — run the read-only local scan command below or enter https://api.wisemem.ai."
+        }, false);
+      }
+    }
+
+    function renderLiveError(slug, message) {
+      output.textContent = "";
+      output.appendChild(el("div", { className: "error-box", textContent: message }));
+      output.appendChild(renderLocalCmdRow(slug));
+      bindCopyButtons(output);
+    }
+
+    function runLiveOrLocalSubmit(slugRaw) {
+      const seq = cancelInFlight();
       const parsed = validateSlug(slugRaw);
       if (!parsed) {
         output.textContent = "";
@@ -370,85 +486,139 @@
         return;
       }
       const apiBase = apiCheck.base;
-      if (apiBase) {
-        output.textContent = "Scanning " + parsed.slug + " via " + apiBase + "...";
-        window.fetch(apiBase + "/api/scan", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ owner: parsed.owner, repo: parsed.repo })
-        })
-          .then(function (resp) {
-            return resp.json().then(function (body) {
-              return { ok: resp.ok, status: resp.status, body: body };
-            });
-          })
-          .then(function (res) {
-            if (!res.ok) {
-              output.textContent = "";
-              output.appendChild(
-                el("div", {
-                  className: "error-box",
-                  textContent: "API error (" + res.status + "): " + (res.body.detail || res.body.error || "scan failed")
-                })
-              );
-              return;
-            }
-            const scan = res.body.scan || {};
-            const counts = scan.counts || {};
-            const hotspots = scan.hotspots || [];
-            renderGraderResult(output, {
-              full_name: res.body.full_name || parsed.slug,
-              grade: res.body.agent_readiness_grade || "?",
-              score: typeof res.body.heuristic_score === "number" ? res.body.heuristic_score : undefined,
-              commits_scanned: (scan.window && scan.window.commits_scanned) || 0,
-              reverts: counts.revert_commits || 0,
-              fixes: counts.fix_commits || 0,
-              model_prompt_commits: counts.model_or_prompt_commits || 0,
-              runners: scan.detected_runners || [],
-              top_hotspot: hotspots.length ? hotspots[0].file : ""
-            }, true);
-          })
-          .catch(function (err) {
-            output.textContent = "";
-            output.appendChild(
-              el("div", {
-                className: "error-box",
-                textContent: "Could not reach Cloud API (" + String(err) + "). Clear the API URL to preview local CLI commands."
-              })
-            );
-          });
+      if (!apiBase) {
+        renderLocalSample(parsed.slug);
         return;
       }
 
-      const key = parsed.slug.toLowerCase();
-      if (VERIFIED_SAMPLES[key]) {
-        renderGraderResult(output, VERIFIED_SAMPLES[key], false);
-      } else {
-        renderGraderResult(output, {
-          full_name: parsed.slug,
-          grade: "?",
-          commits_scanned: 0,
-          runners: [],
-          note: "No Cloud API configured — run the read-only local scan command below or enter a Cloud API endpoint."
-        }, false);
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      activeController = controller;
+      output.textContent = "Scanning " + parsed.slug + " via " + apiBase + "...";
+
+      const fetchOpts = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ owner: parsed.owner, repo: parsed.repo })
+      };
+      if (controller) {
+        fetchOpts.signal = controller.signal;
       }
+
+      window.fetch(apiBase + "/api/scan", fetchOpts)
+        .then(function (resp) {
+          return resp.text().then(function (text) {
+            let body = null;
+            let parseError = "";
+            if (!text || !text.trim()) {
+              parseError = "Empty response body (HTTP " + resp.status + ").";
+            } else {
+              try {
+                body = JSON.parse(text);
+              } catch (_parseErr) {
+                parseError = "Unexpected non-JSON response (HTTP " + resp.status + ").";
+              }
+            }
+            if (!parseError && (!body || typeof body !== "object" || Array.isArray(body))) {
+              parseError = "Unexpected JSON payload shape (HTTP " + resp.status + ").";
+            }
+            return { ok: resp.ok, status: resp.status, body: body, parseError: parseError };
+          });
+        })
+        .then(function (res) {
+          if (seq !== requestSeq) {
+            return;
+          }
+          activeController = null;
+          if (res.parseError) {
+            renderLiveError(parsed.slug, "API error (" + res.status + "): " + res.parseError);
+            return;
+          }
+          if (!res.ok) {
+            renderLiveError(
+              parsed.slug,
+              "API error (" + res.status + "): " + (res.body.detail || res.body.error || "scan failed")
+            );
+            return;
+          }
+          const VALID_GRADES = ["A", "B", "C", "D", "F"];
+          const isNonNegFinite = function (v) {
+            return typeof v === "number" && Number.isFinite(v) && v >= 0;
+          };
+          const scanObj = res.body.scan;
+          const hasValidShape =
+            VALID_GRADES.indexOf(res.body.agent_readiness_grade) !== -1 &&
+            scanObj &&
+            typeof scanObj === "object" &&
+            !Array.isArray(scanObj) &&
+            scanObj.window &&
+            typeof scanObj.window === "object" &&
+            isNonNegFinite(scanObj.window.commits_scanned) &&
+            scanObj.counts &&
+            typeof scanObj.counts === "object" &&
+            isNonNegFinite(scanObj.counts.revert_commits) &&
+            isNonNegFinite(scanObj.counts.fix_commits) &&
+            isNonNegFinite(scanObj.counts.model_or_prompt_commits) &&
+            Array.isArray(scanObj.detected_runners) &&
+            Array.isArray(scanObj.hotspots);
+          if (!hasValidShape) {
+            renderLiveError(
+              parsed.slug,
+              "API error (" + res.status + "): malformed scan report returned by server."
+            );
+            return;
+          }
+          const scan = scanObj;
+          const counts = scan.counts;
+          const win = scan.window;
+          const hotspots = scan.hotspots;
+          const badgeHref = resolveBadgeUrl(apiBase, res.body.badge_url);
+          renderGraderResult(output, {
+            full_name: res.body.full_name || parsed.slug,
+            grade: res.body.agent_readiness_grade,
+            score: typeof res.body.heuristic_score === "number" ? res.body.heuristic_score : undefined,
+            heuristic_disclaimer: res.body.heuristic_disclaimer || "",
+            cached: Boolean(res.body.cached),
+            head_sha: res.body.head_sha || "",
+            commits_scanned: win.commits_scanned,
+            files_inspected_commits: typeof win.files_inspected_commits === "number" ? win.files_inspected_commits : undefined,
+            scan_mode: win.scan_mode || "",
+            partial: Boolean(win.partial || scan.partial),
+            warnings: Array.isArray(scan.warnings) ? scan.warnings : (Array.isArray(win.warnings) ? win.warnings : []),
+            reverts: counts.revert_commits,
+            fixes: counts.fix_commits,
+            model_prompt_commits: counts.model_or_prompt_commits,
+            runners: scan.detected_runners,
+            top_hotspot: hotspots.length && hotspots[0] && hotspots[0].file ? hotspots[0].file : "",
+            badge_href: badgeHref
+          }, true);
+        })
+        .catch(function (err) {
+          if (seq !== requestSeq || (err && err.name === "AbortError")) {
+            return;
+          }
+          activeController = null;
+          renderLiveError(
+            parsed.slug,
+            "Could not reach Cloud API (" + String(err) + "). Clear the API URL for offline preview, or run locally below."
+          );
+        });
     }
 
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      runScan(repoInput.value);
+      runLiveOrLocalSubmit(repoInput.value);
     });
 
     document.querySelectorAll("[data-preset-repo]").forEach(function (btn) {
       btn.addEventListener("click", function () {
         const slug = btn.getAttribute("data-preset-repo") || "";
         repoInput.value = slug;
-        runScan(slug);
+        renderLocalSample(slug);
       });
     });
 
-    // Render verified Pydantic snapshot by default.
-    runScan("pydantic/pydantic");
+    // Render verified local Pydantic snapshot on startup (ZERO API calls on page load).
+    renderLocalSample("pydantic/pydantic");
   }
 
   function initWorkbench() {

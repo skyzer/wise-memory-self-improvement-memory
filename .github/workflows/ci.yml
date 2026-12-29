@@ -35,6 +35,9 @@ jobs:
       - name: Run core unittest suite
         run: PYTHONPATH=src python -m unittest discover -s tests -v
 
+      - name: Verify benchmark SVGs match saved JSON
+        run: python scripts/generate_benchmark_svgs.py --check
+
       - name: Build wheel and sdist
         run: |
           python -m pip install --upgrade pip build twine
@@ -144,3 +147,29 @@ jobs:
 
       - name: Run cloud MVP tests
         run: pytest cloud/tests -v
+
+  site-and-grader-worker:
+    name: Static site & Cloudflare Grader Worker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+
+      - name: Set up Python 3.12 (for cross-language parity checks)
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Run site/app.js tests
+        run: node --test tests/test_site_app.mjs
+
+      - name: Run Cloudflare Grader Worker tests (unit + SQLite D1 + Python parity)
+        working-directory: workers/grader-api
+        run: node --test test/worker.test.mjs

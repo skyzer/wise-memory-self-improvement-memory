@@ -1,0 +1,18 @@
+name: Feature or integration request
+description: Propose a new test-runner converter, harness integration, or workflow improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+      description: What recurring failure mode, runner format, or agent harness is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the CLI flag, output contract, or coexistence guardrail you expect.
+    validations:
+      required: true

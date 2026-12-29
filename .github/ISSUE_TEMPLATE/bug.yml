@@ -1,0 +1,31 @@
+name: Bug report
+description: Report a bug in wisemem, wisemem-agent, plugins, or Cloud MVP
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Core CLI (wisemem)
+        - Agent companion & hooks (wisemem-agent / prune / evolve / auto-capture)
+        - MCP server (wisemem-mcp)
+        - Test-runner plugin (wisemem-pytest / @wisemem/vitest-reporter)
+        - Repo Grader / Cloud MVP (workers/grader-api or cloud/)
+        - Documentation / Site (wisemem.ai)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version & Environment
+      placeholder: "wisemem 1.1.0, Python 3.12, macOS / Linux, Claude Code / Codex / Gemini CLI"
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      description: Exact command, input files (sanitized), and observed vs. expected output.
+    validations:
+      required: true

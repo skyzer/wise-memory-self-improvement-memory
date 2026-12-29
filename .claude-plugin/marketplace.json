@@ -1,0 +1,24 @@
+{
+  "name": "wisemem",
+  "description": "Wise Memory (wisemem): test-measured experiment log, automatic model-switch drift detection, and risk-only regression guard for coding agents.",
+  "owner": {
+    "name": "Artur (skyzer)",
+    "url": "https://github.com/skyzer"
+  },
+  "plugins": [
+    {
+      "name": "wisemem",
+      "source": "./",
+      "description": "Predict-before-edit experiment log with Day-1 git hotspot scan, risk-only hooks (0 bytes on clean files), automatic model-switch drift detection, CLAUDE.md/AGENTS.md prune audit, and pytest/Vitest/Jest capture.",
+      "category": "development",
+      "tags": [
+        "agent-memory",
+        "agent-skills",
+        "testing",
+        "regression-guard",
+        "model-upgrade",
+        "mcp"
+      ]
+    }
+  ]
+}

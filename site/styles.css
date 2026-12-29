@@ -883,6 +883,59 @@ td strong {
   border-left-color: var(--emerald);
 }
 
+.benchmark-chart {
+  display: block;
+  width: 100%;
+  max-width: 860px;
+  height: auto;
+  margin: 1.25rem 0 1.5rem;
+  border-radius: var(--radius);
+}
+
+.badge-preview-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.badge-preview-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.badge-preview-img {
+  height: 20px;
+  width: auto;
+  display: block;
+}
+
+.scan-warnings {
+  margin: 0.85rem 0 0;
+  padding: 0.7rem 0.95rem 0.7rem 1.8rem;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  border-radius: var(--radius-sm);
+  color: #fde68a;
+  font-size: 0.86rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.scan-scope-line {
+  margin: 0.65rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-subtle);
+}
+
 /* Footer */
 .site-footer {
   border-top: 1px solid var(--border);

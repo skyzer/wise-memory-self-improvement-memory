@@ -1,0 +1,17 @@
+{
+  "name": "wisemem-grader-api",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker + D1 Public Repo Grader & Dynamic SVG Badge API for Wise Memory (api.wisemem.ai)",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/worker.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:migrate:local": "wrangler d1 migrations apply wisemem-grader-cache --local",
+    "db:migrate:remote": "wrangler d1 migrations apply wisemem-grader-cache --remote"
+  }
+}

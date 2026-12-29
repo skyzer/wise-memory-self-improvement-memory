@@ -34,6 +34,14 @@
       <code>wisemem-saas</code> (in <code>cloud/</code>) is a standalone FastAPI package that scales Wise Memory across teams
       without adding a single third-party dependency to the core <code>wisemem</code> wheel.
     </p>
+    <div class="callout">
+      <strong>Edge API scope notice:</strong> The free Cloudflare Workers deployment at <code>https://api.wisemem.ai</code>
+      currently serves the <strong>Public Repo Grader &amp; Dynamic SVG Badges</strong> (<code>POST /api/scan</code>,
+      <code>GET /api/scan/{owner}/{repo}</code>, <code>GET /api/badge/{owner}/{repo}.svg</code>, <code>GET /healthz</code>).
+      Multi-tenant team sync (<code>/v1/*</code>), Model-Upgrade Workbench (<code>/api/orgs/*</code>), GitHub App webhooks,
+      and remote MCP (<code>/mcp</code>) return <code>501 Not Implemented</code> on the grader-only edge Worker until you
+      self-host <code>cloud/</code> (<a href="#self-host">Section 5 below</a>) or deploy Wise Memory Cloud Pro/Team.
+    </div>
 
     <h2>1. Direct <code>wisemem-agent sync</code> Compatibility</h2>
     <p>
@@ -43,8 +51,9 @@
       records are never silently overwritten (<code>409 Conflict</code> / <code>412 Precondition Failed</code>).
     </p>
     <pre><code>export WISEMEM_TOKEN="wm_your_write_scoped_api_key"
+# Point --remote at your self-hosted wisemem-saas origin (or hosted Cloud Pro/Team when enabled)
 wisemem-agent --store ./sim-log sync \
-  --remote https://api.wisemem.ai/v1/repos/backend</code></pre>
+  --remote https://wisemem-cloud.example.com/v1/repos/backend</code></pre>
 
     <h2>2. GitHub App &ldquo;Wise Check&rdquo; (Confidentiality-First)</h2>
     <ul>

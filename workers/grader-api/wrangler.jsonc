@@ -1,0 +1,26 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "wisemem-grader-api",
+  "main": "src/index.mjs",
+  // Required for native fetch(..., { redirect: "error" }) support in Cloudflare Workers.
+  "compatibility_date": "2026-12-25",
+  "vars": {
+    "GRADER_ALLOWED_ORIGINS": "https://wisemem.ai,https://wisemem.pages.dev",
+    "BADGE_CACHE_TTL_SECONDS": "300",
+    "RATE_LIMIT_PER_MINUTE": "20"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "wisemem-grader-cache",
+      "database_id": "6ba4eb63-2faf-40c6-a1e7-793a5d67ea1f",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "api.wisemem.ai",
+      "custom_domain": true
+    }
+  ]
+}
