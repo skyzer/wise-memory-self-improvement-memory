@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks (86 Live Trials + 10 Real Repos) — Wise Memory</title>
+  <meta name="description" content="Full empirical benchmarks for Wise Memory across 86 isolated codex exec trials (16 real public OSS replays + 70 controlled fixtures) and 10 real repository scans.">
+  <link rel="canonical" href="https://wisemem.ai/docs/benchmark">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">wm</span>
+        <span>Wise Memory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="benchmark.html" aria-current="page">Benchmarks</a>
+        <a href="prune.html">Prune</a>
+        <a href="cloud.html">Cloud</a>
+        <a class="nav-cta" href="https://github.com/skyzer/wise-memory-self-improvement-memory">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <div class="eyebrow">Empirical Evidence · 86 Live Agent Trials + 10 Real Repos</div>
+    <h1>Wise Memory Empirical Benchmarks</h1>
+    <p>
+      Measured across <strong>86 isolated <code>codex exec</code> runs</strong> (<code>gpt-6.1-terra</code>,
+      <code>--ephemeral --ignore-user-config --ignore-rules</code>): <strong>16 trials on 4 real public open-source repos</strong>
+      (&gt;547k combined stars: OpenClaw, FastAPI, Pydantic, HTTPX) + <strong>70 trials on 10 Python fixtures</strong>, plus
+      read-only Day-1 <code>wisemem scan</code> across <strong>10 real repositories</strong>. Every metric below matches
+      <code>docs/BENCHMARK.md</code> verbatim.
+    </p>
+
+    <h2>Part 1 — Real Public OSS Reverted PRs (16 Live Trials)</h2>
+    <p>
+      Each replay starts at the exact parent commit before a historically reverted PR, runs the selected target test file plus
+      designated held-out regression test file via Vitest (<code>--reporter=json</code>) or <code>pytest</code>, and compares
+      <code>without_wisemem</code> vs. <code>with_wisemem</code> (<code>n = 2</code> trials/arm/repo).
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Repo (Stars)</th>
+            <th>Arm</th>
+            <th>n (eval)</th>
+            <th>Target Pass</th>
+            <th>All-Trial Pass</th>
+            <th>Evaluated Pass</th>
+            <th>Shell Calls</th>
+            <th>Total Tokens</th>
+            <th>Wall Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>openclaw/openclaw</strong> (396k&#9733;, #213381)</td>
+            <td>Without Wise Memory</td>
+            <td>2 (1)</td>
+            <td>50.0% (1/2)</td>
+            <td>0.0% (0/2)</td>
+            <td>0.0% (0/1)</td>
+            <td>18.0</td>
+            <td>1,259,809</td>
+            <td>177.78s</td>
+          </tr>
+          <tr>
+            <td><strong>openclaw/openclaw</strong> (396k&#9733;, #213381)</td>
+            <td>With Wise Memory</td>
+            <td>2 (2)</td>
+            <td><strong>100.0% (2/2)</strong></td>
+            <td><strong>50.0% (1/2)</strong></td>
+            <td><strong>50.0% (1/2)</strong></td>
+            <td><strong>10.0 (-44.4%)</strong></td>
+            <td><strong>955,400 (-24.2%)</strong></td>
+            <td><strong>150.20s (-15.5%)</strong></td>
+          </tr>
+          <tr>
+            <td><strong>pydantic/pydantic</strong> (30k&#9733;, #13890)</td>
+            <td>Without / With</td>
+            <td>2 / 2</td>
+            <td>100% / 100%</td>
+            <td>100% / 100%</td>
+            <td>100% / 100%</td>
+            <td>10.5 / 10.5</td>
+            <td>281,301 &rarr; <strong>255,700 (-9.1%)</strong></td>
+            <td>47.79s &rarr; 47.61s</td>
+          </tr>
+          <tr>
+            <td><strong>encode/httpx</strong> (16k&#9733;, #2523)</td>
+            <td>Without / With</td>
+            <td>2 / 2</td>
+            <td>100% / 100%</td>
+            <td>100% / 100%</td>
+            <td>100% / 100%</td>
+            <td>3.5 / 4.0</td>
+            <td>139,039 &rarr; <strong>135,924 (-2.2%)</strong></td>
+            <td>24.82s &rarr; 25.42s</td>
+          </tr>
+          <tr>
+            <td><strong>fastapi/fastapi</strong> (105k&#9733;, #13314)</td>
+            <td>Without / With</td>
+            <td>2 / 2</td>
+            <td>100% / 100%</td>
+            <td>100% / 100%</td>
+            <td>100% / 100%</td>
+            <td>5.0 / 6.0</td>
+            <td>199,513 &rarr; 208,503 (+4.5%)</td>
+            <td>28.85s &rarr; 38.11s</td>
+          </tr>
+          <tr>
+            <td><strong>Overall (All 4 Repos)</strong></td>
+            <td>Without &rarr; With</td>
+            <td>8 (7) &rarr; 8 (8)</td>
+            <td>87.5% &rarr; <strong>100.0%</strong></td>
+            <td>75.0% (6/8) &rarr; <strong>87.5% (7/8)</strong></td>
+            <td>85.7% (6/7) &rarr; <strong>87.5% (7/8)</strong></td>
+            <td>8.00 &rarr; <strong>7.62 (-4.7%)</strong></td>
+            <td>357,073 &rarr; 388,882*</td>
+            <td>54.39s &rarr; 65.34s*</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="disclaimer">
+      *Overall token and wall-time means include only completed trials; because <code>without_wisemem</code> hit a 300s timeout on
+      1 of 2 expensive ~1M-token OpenClaw trials, its aggregate mean averages only 1 OpenClaw run vs. 2 for <code>with_wisemem</code>.
+      Within OpenClaw itself, completed runs used <strong>-24.2% total tokens</strong> and <strong>-44.4% shell calls</strong>.
+    </p>
+
+    <h2>Part 2 — Controlled Coding-Agent Benchmark (70 Isolated Trials)</h2>
+
+    <h3>Track 1 — Local Full Test Suite Visible (n = 30)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Arm</th>
+            <th>n</th>
+            <th>Full Pass</th>
+            <th>&le;1 unittest cmd</th>
+            <th>Shell Calls</th>
+            <th>Output Tokens</th>
+            <th>Total Tokens</th>
+            <th>Wall Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Without Wise Memory (<code>git</code> + <code>MEMORY.md</code>)</td>
+            <td>10</td>
+            <td>100.0%</td>
+            <td>90.0%</td>
+            <td>3.0</td>
+            <td>538.6</td>
+            <td>101,534</td>
+            <td>22.19s</td>
+          </tr>
+          <tr>
+            <td>Manual <code>wisemem why</code> CLI (forced lookup)</td>
+            <td>10</td>
+            <td>100.0%</td>
+            <td>80.0% (-10pp)</td>
+            <td>5.4 (+80.0%)</td>
+            <td>681.5 (+26.5%)</td>
+            <td>124,889 (+23.0%)</td>
+            <td>24.51s (+10.5%)</td>
+          </tr>
+          <tr>
+            <td><strong>Pre-edit briefing (initial prompt)</strong></td>
+            <td>10</td>
+            <td>100.0%</td>
+            <td><strong>100.0% (+10pp)</strong></td>
+            <td><strong>2.3 (-23.3%)</strong></td>
+            <td><strong>477.2 (-11.4%)</strong></td>
+            <td><strong>91,907 (-9.5%)</strong></td>
+            <td><strong>19.92s (-10.2%)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Track 2 — Held-Out CI on Textbook CS Fixtures (n = 20)</h3>
+    <p>
+      Both arms achieved <strong>100.0%</strong> held-out CI pass and <strong>0.0%</strong> regression failures; briefing
+      nudged single-test-run pass <strong>80% &rarr; 90% (+10pp)</strong> while adding <strong>+7.5% total tokens</strong>
+      (87,353 &rarr; 93,935).
+    </p>
+
+    <h3>Track 3 — Held-Out CI on Proprietary Company Rules (n = 20)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Arm</th>
+            <th>n</th>
+            <th>Held-Out CI Pass</th>
+            <th>Tracked Regression Failure</th>
+            <th>&le;1 unittest cmd</th>
+            <th>Shell Calls</th>
+            <th>Total Tokens</th>
+            <th>Wall Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Without Wise Memory (<code>git</code> + <code>MEMORY.md</code>)</td>
+            <td>10</td>
+            <td>40.0%</td>
+            <td>60.0%</td>
+            <td>20.0%</td>
+            <td>3.6</td>
+            <td>106,518</td>
+            <td>19.75s</td>
+          </tr>
+          <tr>
+            <td><strong>Pre-edit briefing (curated failure notes)</strong></td>
+            <td>10</td>
+            <td><strong>100.0% (+60pp)</strong></td>
+            <td><strong>0.0% (-60pp)</strong></td>
+            <td><strong>90.0% (+70pp)</strong></td>
+            <td><strong>2.4 (-33.3%)</strong></td>
+            <td><strong>85,580 (-19.7%)</strong></td>
+            <td><strong>17.93s (-9.2%)</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Part 3 — Day-1 <code>wisemem scan</code> Across 10 Real Repos</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Repository</th>
+            <th>Commits</th>
+            <th>Reverts</th>
+            <th>Fixes</th>
+            <th>Model/Prompt</th>
+            <th>Hotspots</th>
+            <th>Runners</th>
+            <th>#1 Hotspot</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>openclaw/openclaw</strong></td><td>2,000</td><td>8</td><td>1,520</td><td>125</td><td>6,376</td><td><code>vitest</code></td><td><code>apps/.i18n/native-source.json</code></td></tr>
+          <tr><td><strong>fastapi/fastapi</strong></td><td>2,000</td><td>1</td><td>110</td><td>53</td><td>92</td><td><code>pytest</code></td><td><code>scripts/lint.sh</code></td></tr>
+          <tr><td><strong>pydantic/pydantic</strong></td><td>2,000</td><td>20</td><td>416</td><td>5</td><td>440</td><td><code>pytest</code></td><td><code>pydantic/type_adapter.py</code></td></tr>
+          <tr><td><strong>encode/httpx</strong></td><td>1,488</td><td>4</td><td>135</td><td>0</td><td>63</td><td><code>pytest</code></td><td><code>httpx/_utils.py</code></td></tr>
+          <tr><td><strong>Skysay</strong> (AI voice)</td><td>2,000</td><td>24</td><td>377</td><td>157</td><td>836</td><td><code>pytest</code></td><td><code>docs/AUTO_DEPLOY.md</code></td></tr>
+          <tr><td><strong>Unigox (5 fintech repos)</strong></td><td>6,963</td><td>41</td><td>2,436</td><td>55</td><td>1,880</td><td><code>node-test</code>, <code>go-test</code>, <code>vitest</code>, <code>jest</code></td><td>5 production hotspots</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2>Part 4 — Live Risk-Only Hook Latency &amp; Byte Overhead</h2>
+    <p>
+      Measured directly by <code>benchmarks/benchmark_hooks.py</code> (<code>n = 50</code> in-process + <code>n = 15</code>
+      real CLI subprocess runs with <code>--no-home-config</code>, CPython 3.15.3 on macOS arm64, saved verbatim in
+      <code>benchmarks/results/hooks_benchmark.json</code>):
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Format / Mode</th>
+            <th>Exact Stdout Bytes</th>
+            <th>Context Chars</th>
+            <th>Reduction vs. Capped <code>pre-edit --mode all</code></th>
+            <th>Reduction vs. Standalone <code>wisemem why</code></th>
+            <th>In-Process Median</th>
+            <th>Subprocess Median</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Absent store (<code>session-start</code>)</td><td><code>text</code></td><td><strong>0 B</strong></td><td>0</td><td>&mdash;</td><td>&mdash;</td><td>0.015 ms</td><td>66.716 ms</td></tr>
+          <tr><td>Absent store (<code>session-start</code>)</td><td><code>claude-hook-json</code></td><td><strong>0 B</strong></td><td>0</td><td>&mdash;</td><td>&mdash;</td><td>0.015 ms</td><td>66.686 ms</td></tr>
+          <tr><td>Absent store (<code>session-start</code>)</td><td><code>codex-hook-json</code></td><td><strong>0 B</strong></td><td>0</td><td>&mdash;</td><td>&mdash;</td><td>0.014 ms</td><td>69.921 ms</td></tr>
+          <tr><td>Absent store (<code>session-start</code>)</td><td><code>gemini-hook-json</code></td><td><strong>3 B</strong> (<code>{}\n</code>)</td><td>0</td><td>&mdash;</td><td>&mdash;</td><td>0.014 ms</td><td>63.947 ms</td></tr>
+          <tr><td>Clean file, 20-attempt store (<code>pre-edit</code>)</td><td><code>risk-only</code> (<code>text</code>; <code>3 B</code> Gemini)</td><td><strong>0 B</strong></td><td>0</td><td><strong>-100.00%</strong> (vs. 2,248 B)</td><td><strong>-100.00%</strong> (vs. 2,158 B)</td><td>1.347 ms</td><td>64.102 ms</td></tr>
+          <tr><td>Clean file, 200-attempt store (<code>pre-edit</code>)</td><td><code>risk-only</code> (<code>text</code>; <code>3 B</code> Gemini)</td><td><strong>0 B</strong></td><td>0</td><td><strong>-100.00%</strong> (vs. 3,499 B)</td><td><strong>-100.00%</strong> (vs. 3,409 B)</td><td>13.233 ms</td><td>86.572 ms</td></tr>
+          <tr><td>Flagged file, 20-attempt store (<code>pre-edit</code>)</td><td><code>risk-only</code> (<code>text</code>)</td><td><strong>796 B</strong></td><td>794</td><td><strong>-79.56%</strong> (vs. 3,894 B)</td><td><strong>-79.07%</strong> (vs. 3,804 B)</td><td>1.383 ms</td><td>64.823 ms</td></tr>
+          <tr><td>Flagged file, 200-attempt store (<code>pre-edit</code>)</td><td><code>risk-only</code> (<code>text</code>)</td><td><strong>796 B</strong></td><td>794</td><td><strong>-80.09%</strong> (vs. 3,997 B)</td><td><strong>-82.02%</strong> (vs. 4,428 B)</td><td>12.890 ms</td><td>79.810 ms</td></tr>
+          <tr><td>Flagged file, 200-attempt store (<code>pre-edit --mode all</code>)</td><td><code>all</code> (<code>text</code>, 4,000-char cap)</td><td>3,997 B</td><td>3,995</td><td>baseline (capped hook)</td><td>&mdash;</td><td>12.662 ms</td><td>75.861 ms</td></tr>
+          <tr><td>Flagged file, 200-attempt store (standalone <code>wisemem why</code>)</td><td><code>text</code> (uncapped)</td><td>4,428 B</td><td>4,428</td><td>&mdash;</td><td>baseline (standalone <code>why</code>)</td><td>12.340 ms</td><td>51.678 ms</td></tr>
+          <tr><td>200-attempt store (<code>session-start</code>)</td><td><code>text</code> (drift + traps + index)</td><td>1,604 B</td><td>1,600</td><td>&mdash;</td><td>&mdash;</td><td>13.588 ms</td><td>77.547 ms</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="disclaimer">
+      <code>pre-edit --mode all</code> prepends the untrusted-data framing header and caps output at 4,000 characters
+      (<code>3,997 B</code> / <code>3,995</code> context chars on the 200-attempt flagged file), whereas standalone
+      <code>wisemem why --file ...</code> emits uncapped full <code>why</code> output (<code>4,428 B</code> / <code>4,428</code>
+      context chars). UTF-8 em-dashes (<code>&mdash;</code>) encode to 3 bytes per character, so stdout bytes slightly exceed context
+      characters (<code>796 B</code> vs. <code>794</code> chars on flagged <code>pre-edit</code>). Gemini CLI JSON hooks require a
+      valid JSON object even when silent, emitting <code>3 B</code> (<code>{}\n</code>) with <code>0</code> context characters.
+    </p>
+
+    <h2>Honest Limitations</h2>
+    <ul>
+      <li><strong>Initial-prompt injection in Parts 1&ndash;2; separate live hook timing in Part 4:</strong> The 86 coding-agent trials injected <code>pre_edit</code> output directly into the initial prompt; <code>benchmarks/benchmark_hooks.py</code> separately measures live hook latency and exact byte overhead.</li>
+      <li><strong>Curated author notes:</strong> Trials used disciplined author <code>dropped_note</code> descriptions; omitted or vague notes deliver less signal.</li>
+      <li><strong>Single model &amp; small <code>n</code>:</strong> Measured on <code>gpt-6.1-terra</code> on 2026-12-10; results on other models or reasoning budgets will vary.</li>
+      <li><strong>CI gate still required:</strong> 1 of 2 briefed OpenClaw trials still regressed a preflight test—always keep <code>wisemem check &lt;attempt&gt; --fail-on-regression</code> in CI.</li>
+    </ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Wise Memory (<code>wisemem</code>) · MIT License</div>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="prune.html">Prune</a>
+        <a href="cloud.html">Cloud</a>
+        <a href="../llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

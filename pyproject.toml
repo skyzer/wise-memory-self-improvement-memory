@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wisemem"
-version = "1.0.0"
+version = "1.1.0"
 description = "Wise Memory — Self-Improvement Memory: zero-dependency, harness-agnostic experiment & automatic model-switch memory layer for coding agents (after arXiv:2611.18856)"
 readme = "README.md"
 license = {text = "MIT"}
@@ -24,7 +24,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/skyzer/wise-memory-self-improvement-memory"
+Homepage = "https://wisemem.ai"
+Documentation = "https://wisemem.ai/docs/faq"
 Repository = "https://github.com/skyzer/wise-memory-self-improvement-memory"
 Issues = "https://github.com/skyzer/wise-memory-self-improvement-memory/issues"
 

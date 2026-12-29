@@ -136,12 +136,12 @@ def _attempt_reverified_under_model(
 ) -> bool:
     """Return True only when a strictly newer clean kept run under ``active_model`` covers ``attempt``.
 
-    Requires same problem, evaluator, benchmark, superset of files, zero regressions,
-    no prediction-after-results or uncommitted-edits audit flags on the verifying run,
-    both ``measured.at`` and ``measured.results_time`` strictly greater than ``attempt``'s
-    latest timestamp (blocking re-recorded old results and same-second ties), and every
-    fixed case of ``attempt`` passing in the verifying run.  A kept attempt with zero
-    fixed cases is never silently cleared.
+    Requires same problem, evaluator, benchmark, superset of files, zero audit flags
+    (including ``has_regressions``, ``kept_without_fix``, ``prediction_written_after_results``,
+    and ``uncommitted_edits``), both ``measured.at`` and ``measured.results_time`` strictly
+    greater than ``attempt``'s latest timestamp (blocking re-recorded old results and
+    same-second ties), and every fixed case of ``attempt`` passing in the verifying run.
+    A kept attempt with zero fixed cases is never silently cleared.
     """
 
     measured = attempt.get("measured")
@@ -175,11 +175,7 @@ def _attempt_reverified_under_model(
         if c_at <= att_ts or c_res_ts <= att_latest:
             continue
         c_flags = _attempt_flags(c_meas, cand.get("decided"))
-        if (
-            c_flags.get("has_regressions")
-            or c_flags.get("prediction_written_after_results")
-            or c_flags.get("uncommitted_edits")
-        ):
+        if any(bool(c_flags.get(k)) for k in _AUDIT_FLAG_KEYS):
             continue
         c_setting = c_meas.get("setting")
         if not isinstance(c_setting, Mapping):
@@ -832,7 +828,14 @@ def build_skill_md(*, store: str = "sim-log") -> str:
     return frontmatter + build_agents_md_block(store=store)
 
 
-def build_hook_config(*, target: str, store: str = "sim-log", fail_open: bool = True) -> dict[str, Any]:
+def build_hook_config(
+    *,
+    target: str,
+    store: str = "sim-log",
+    fail_open: bool = True,
+    with_autocapture: bool = False,
+    state_dir: str = ".wisemem-state",
+) -> dict[str, Any]:
     """Build opt-in configuration snippets with every shell argument quoted via ``shlex.quote``."""
 
     def _cmd(subcmd: str, output_fmt: str) -> str:
@@ -841,22 +844,44 @@ def build_hook_config(*, target: str, store: str = "sim-log", fail_open: bool = 
             args.append("--fail-open")
         return _quoted_command(args)
 
+    def _revert_cmd(output_fmt: str | None = None) -> str:
+        args = [
+            "wisemem-agent",
+            "--store",
+            store,
+            "capture-revert",
+            "--state-dir",
+            state_dir,
+            "--if-reverted",
+        ]
+        if output_fmt is not None:
+            args.extend(["--output", output_fmt])
+        if fail_open:
+            args.append("--fail-open")
+        return _quoted_command(args)
+
     if target == "claude-code":
-        return {
-            "hooks": {
-                "PreToolUse": [
-                    {
-                        "matcher": "Edit|Write|MultiEdit",
-                        "hooks": [{"type": "command", "command": _cmd("pre-edit", "claude-hook-json")}],
-                    }
-                ],
-                "SessionStart": [
-                    {
-                        "hooks": [{"type": "command", "command": _cmd("session-start", "claude-hook-json")}],
-                    }
-                ],
-            }
+        hooks: dict[str, Any] = {
+            "PreToolUse": [
+                {
+                    "matcher": "Edit|Write|MultiEdit",
+                    "hooks": [{"type": "command", "command": _cmd("pre-edit", "claude-hook-json")}],
+                }
+            ],
+            "SessionStart": [
+                {
+                    "hooks": [{"type": "command", "command": _cmd("session-start", "claude-hook-json")}],
+                }
+            ],
         }
+        if with_autocapture:
+            hooks["PostToolUse"] = [
+                {
+                    "matcher": "Bash",
+                    "hooks": [{"type": "command", "command": _revert_cmd()}],
+                }
+            ]
+        return {"hooks": hooks}
     if target == "codex":
         return {
             "mcp_servers": {
@@ -877,31 +902,49 @@ def build_hook_config(*, target: str, store: str = "sim-log", fail_open: bool = 
             }
         }
     if target == "gemini":
-        return {
-            "hooks": {
-                "BeforeAgent": [
-                    {
-                        "hooks": [{"type": "command", "command": _cmd("session-start", "gemini-hook-json")}],
-                    }
-                ],
-                "BeforeTool": [
-                    {
-                        "matcher": "write_file|replace",
-                        "hooks": [{"type": "command", "command": _cmd("pre-edit", "gemini-hook-json")}],
-                    }
-                ],
-            }
+        hooks = {
+            "BeforeAgent": [
+                {
+                    "hooks": [{"type": "command", "command": _cmd("session-start", "gemini-hook-json")}],
+                }
+            ],
+            "BeforeTool": [
+                {
+                    "matcher": "write_file|replace",
+                    "hooks": [{"type": "command", "command": _cmd("pre-edit", "gemini-hook-json")}],
+                }
+            ],
         }
+        if with_autocapture:
+            hooks["AfterTool"] = [
+                {
+                    "matcher": "run_shell_command",
+                    "hooks": [{"type": "command", "command": _revert_cmd("gemini-hook-json")}],
+                }
+            ]
+        return {"hooks": hooks}
     if target == "agents-md":
         return {"agents_md": build_agents_md_block(store=store)}
     if target == "skill-md":
         return {"skill_md": build_skill_md(store=store)}
     if target == "all":
         return {
-            "claude-code": build_hook_config(target="claude-code", store=store, fail_open=fail_open),
+            "claude-code": build_hook_config(
+                target="claude-code",
+                store=store,
+                fail_open=fail_open,
+                with_autocapture=with_autocapture,
+                state_dir=state_dir,
+            ),
             "codex": build_hook_config(target="codex", store=store, fail_open=fail_open),
             "codex-hooks": build_hook_config(target="codex-hooks", store=store, fail_open=fail_open),
-            "gemini": build_hook_config(target="gemini", store=store, fail_open=fail_open),
+            "gemini": build_hook_config(
+                target="gemini",
+                store=store,
+                fail_open=fail_open,
+                with_autocapture=with_autocapture,
+                state_dir=state_dir,
+            ),
             "agents-md": build_agents_md_block(store=store),
             "skill-md": build_skill_md(store=store),
         }

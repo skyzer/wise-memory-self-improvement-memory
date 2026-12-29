@@ -1,0 +1,32 @@
+# Wise Memory — Self-Improvement Memory (wisemem)
+
+> Wise Memory (https://wisemem.ai) is an MIT-licensed Python 3.11+ experiment log for coding agents. It records predicted fixes, test-measured regressions, and keep/drop decisions in `./sim-log`, strictly separate from conversational agent memory (`Mem0`, `Honcho`, `Zep`, `Letta`, `Hindsight`, `LangMem`, `Supermemory`, `Cognee`, `claude-mem`, `OpenMemory`, `MEMORY.md`). The core CLI has zero third-party dependencies.
+
+## Start here
+
+- [Home & interactive tools](https://wisemem.ai/): Install (`pip install wisemem`), run read-only Day-1 repo scanning (`uvx wisemem scan`), audit instruction bloat (`wisemem-agent prune`), and wire zero-noise hooks (`wisemem-agent init --apply`).
+- [FAQ](https://wisemem.ai/docs/faq): Stop repeating failed fixes, clean up old model workarounds, control hook context (0 bytes when clean), coexist with existing memory systems, and enforce CI regression gates.
+- [Benchmarks & honest limits](https://wisemem.ai/docs/benchmark): 86 isolated Codex trials (`gpt-6.1-terra`) — 70 controlled fixture runs + 16 replays on 4 real public OSS repos — plus 10 real repository scans and live risk-only hook latency benchmarks.
+- [Instruction pruning & model upgrades](https://wisemem.ai/docs/prune): Use `wisemem-agent prune` and `wisemem-agent upgrade-plan` to audit bloated `CLAUDE.md` / `AGENTS.md` workarounds with test-measured evidence.
+- [Wise Memory Cloud & self-hosted sync](https://wisemem.ai/docs/cloud): Multi-tenant team sync (`wisemem-agent sync`), GitHub App "Wise Check" (aggregate-only on opted-in public repos), Public Repo Grader, Upgrade Workbench, and stateless read-only remote MCP.
+- [GitHub repository](https://github.com/skyzer/wise-memory-self-improvement-memory): MIT source code, benchmark scripts, and saved result JSONs.
+
+## Core v1.1 commands
+
+- `uvx wisemem scan`: Read-only git history risk scan flagging revert/repeat-fix hotspots, model/prompt churn, and test runners (`pytest`, `vitest`, `jest`, `go test`, `node --test`). Writes zero files.
+- `wisemem-agent prune`: Audits bloated `CLAUDE.md` / `AGENTS.md` / instruction files and cross-checks kept model workarounds against test-measured evidence.
+- `wisemem-agent init --apply`: Auto-discovers installed coding agents (Claude Code, Codex, Gemini CLI, Antigravity, OpenClaw, Hermes, Pi, OpenCode, Goose, Kimi, Grok, Cursor, Windsurf, Continue, Aider) and wires zero-noise risk-only hooks + `AGENTS.md`.
+- `wisemem-agent upgrade-plan`: Identifies kept workarounds recorded under older models that have not been re-verified by a strictly newer clean kept run under the active model.
+- `wisemem check <attempt> --fail-on-regression`: Zero-dependency CI gate separating newly regressed cases from pre-existing red tests (JUnit XML, Vitest, `go test`, `node --test`, `eval-json`).
+
+## Coexistence with memory systems
+
+Wise Memory does not replace Mem0, Honcho, Zep/Graphiti, Letta, Hindsight, LangMem, Supermemory, Cognee, claude-mem, OpenMemory, or MEMORY.md. Keep your memory system for user/session facts and give Wise Memory its own `--store ./sim-log` directory for test-measured experiment evidence. For local read-only MCP access, run `wisemem-mcp --store ./sim-log --read-only`.
+
+## Verified evidence and honest limitations
+
+- **Proprietary held-out CI fixtures (Track 3: 20 trials, n=10/arm):** Pre-edit briefing with curated failure notes raised held-out CI pass rate from **40% to 100% (+60pp)**, cut tracked regression failures from **60% to 0% (-60pp)**, reduced total tokens by **-19.7%**, and cut shell calls by **-33.3%**.
+- **Real public OSS replays (16 trials across OpenClaw, FastAPI, Pydantic, HTTPX):** On `openclaw/openclaw#213381` (396k stars), all-trial selected-check pass rose from **0/2 (0%, incl. 1 timeout) to 1/2 (50%)** (evaluated-only: `0/1 -> 1/2`), target pass rose **50% -> 100%**, and completed runs used **-24.2% total tokens** and **-44.4% shell calls**. Across all 16 real-OSS trials: **6/8 (75.0%) -> 7/8 (87.5%) all-trial pass** (`6/7 -> 7/8` evaluated-only).
+- **What hurt:** Forcing manual `wisemem why` shell lookups when all tests were already local added **+23.0% total tokens** and **+80.0% shell calls** (Track 1). On OpenClaw `#213381`, 1 of 2 briefed trials still broke `src/templates/bundled-plugin.preflight.test.ts`, proving prompt briefings cannot replace `wisemem check <attempt> --fail-on-regression`.
+- **Live risk-only hook latency & byte overhead (`benchmarks/benchmark_hooks.py`, `benchmarks/results/hooks_benchmark.json`, `docs/BENCHMARK.md` Part 4):** Absent-store `session-start` emits **0 B** (`text` **0.015 ms** in-process / **66.716 ms** subprocess, `claude-hook-json` **0.015 ms** / **66.686 ms**, `codex-hook-json` **0.014 ms** / **69.921 ms**) and **3 B** `{}\n` for `gemini-hook-json` (**0.014 ms** / **63.947 ms**). Clean `pre-edit` risk-only checks emit **0 B** (**3 B** Gemini, **-100.00%** vs. capped `pre-edit --mode all` and standalone `wisemem why`) at **1.347 ms** in-process (**64.102 ms** subprocess) on 20 attempts and **13.233 ms** in-process (**86.572 ms** subprocess) on 200 attempts. Flagged `pre-edit` emits **796 B** (**794** context chars) at **1.383 ms** / **64.823 ms** (20 attempts: **-79.56%** vs. `3,894 B` capped `all`, **-79.07%** vs. `3,804 B` standalone `why`) and **12.890 ms** / **79.810 ms** (200 attempts: **-80.09%** vs. `3,997 B` capped `pre-edit --mode all`, **-82.02%** vs. `4,428 B` standalone `wisemem why`).
+- **Research inspiration:** Independently inspired by [arXiv:2611.18856](https://arxiv.org/abs/2611.18856); Wise Memory's benchmarks are separate from the paper's experiments.

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FAQ — Wise Memory (wisemem.ai)</title>
+  <meta name="description" content="Answers to common questions about stopping repeated failed fixes, pruning stale CLAUDE.md/AGENTS.md workarounds, coexisting with Mem0/Honcho/Zep/Letta, and CI regression gates.">
+  <link rel="canonical" href="https://wisemem.ai/docs/faq">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">wm</span>
+        <span>Wise Memory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="faq.html" aria-current="page">FAQ</a>
+        <a href="benchmark.html">Benchmarks</a>
+        <a href="prune.html">Prune</a>
+        <a href="cloud.html">Cloud</a>
+        <a class="nav-cta" href="https://github.com/skyzer/wise-memory-self-improvement-memory">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <div class="eyebrow">Documentation · FAQ</div>
+    <h1>Wise Memory FAQ</h1>
+    <p>
+      Wise Memory (<code>wisemem</code>) records what a change was meant to fix, what the tests actually showed against a
+      baseline, and why someone kept or dropped it. Decisions live in <code>./sim-log</code> alongside your usual agent
+      memory and test suite.
+    </p>
+
+    <h2>How do I stop Claude Code or Codex from repeating fixes that already failed and broke tests?</h2>
+    <p>
+      Record failed attempts with <code>wisemem-agent record</code>, including <code>--dropped</code> and a short
+      <code>--note</code> explaining what regressed. Claude Code surfaces warnings automatically before edits via its
+      <code>PreToolUse</code> hook; Codex flags files at <code>SessionStart</code>. Both need access to the same
+      <code>./sim-log</code> store (or Wise Memory Cloud sync). An unrecorded local discard cannot appear there.
+    </p>
+    <pre><code># 1. Before running tests, write down what the edit should fix
+ATTEMPT=$(wisemem predict --problem retry --what "Retry timeouts" \
+  --file retry.py --predict 'Retry::timeout')
+
+# 2. Run the same suite before and after the edit, then record the outcome
+wisemem-agent record "$ATTEMPT" --format junit \
+  --baseline before.xml --results after.xml --dropped \
+  --note "Timeout passed, but the client stopped retrying HTTP 503."
+
+# 3. In a later session, before editing that file
+wisemem-agent pre-edit --file retry.py</code></pre>
+    <p>Run <code>wisemem-agent init</code> to preview hook setup, and add <code>--apply</code> only when ready to write config.</p>
+
+    <h2>My <code>CLAUDE.md</code> / <code>AGENTS.md</code> is bloated with workarounds for older models — what is safe to delete?</h2>
+    <p>
+      Use <code>wisemem-agent prune</code> and <code>wisemem-agent upgrade-plan</code> to locate kept workarounds recorded
+      under earlier models that still need re-verification under your active model. Remove one workaround on a branch,
+      re-run the exact previously fixed cases, and inspect the baseline vs. candidate diff. Wise Memory never silently
+      deletes unrecorded instructions. See the <a href="prune.html">Prune &amp; Model Upgrades guide</a>.
+    </p>
+
+    <h2>I switch between Claude Code, Codex, Gemini, OpenClaw, and Cursor daily. Will hooks bloat context?</h2>
+    <p>
+      No. Clean risk-only text checks emit <strong>0 bytes</strong> (and <code>{}</code> for Gemini JSON hooks) when
+      <code>./sim-log</code> is absent or no dropped attempts, audit-flagged kept attempts, or unverified cross-model drift
+      apply. If an ephemeral in-session <code>/model</code> switch is invisible to config/env detection, pass
+      <code>--model</code> or set <code>WISEMEM_MODEL</code> explicitly.
+    </p>
+
+    <h2>Should I use Mem0, Honcho, Zep, Letta, Hindsight, or <code>claude-mem</code> instead?</h2>
+    <p>
+      Keep whichever memory tool fits your agent&rsquo;s recall needs and run Wise Memory beside it. They answer different
+      questions: memory tools recall user facts, preferences, and session notes, while Wise Memory stores test-measured
+      predictions, baseline/result hashes, regressions, and keep/drop decisions in its own <code>./sim-log</code> store.
+      This separation works identically alongside <strong>Mem0, Honcho, Zep/Graphiti, Letta, Hindsight, LangMem,
+      Supermemory, Cognee, <code>claude-mem</code>, OpenMemory, and <code>MEMORY.md</code></strong>. For local read-only MCP
+      access, run <code>wisemem-mcp --store ./sim-log --read-only</code>.
+    </p>
+
+    <h2>Is Wise Memory an open-source implementation of arXiv:2611.18856?</h2>
+    <p>
+      Wise Memory is an independent MIT-licensed experiment log inspired by
+      <a href="https://arxiv.org/abs/2611.18856">arXiv:2611.18856</a>. It groups attempts by problem and compares predicted
+      fixes with observed outcomes. Wise Memory&rsquo;s coding-agent benchmarks measure a specific use of prior failure notes
+      and are separate from the paper&rsquo;s experiments.
+    </p>
+
+    <h2>What is a zero-dependency CI gate that catches new regressions vs. pre-existing red tests?</h2>
+    <p>
+      Use <code>wisemem check</code> with <code>--fail-on-regression</code> to compare matching cases against a baseline.
+      A previously passing case that now fails trips the gate (exit code <code>1</code>); a case already failing in both
+      runs does not. Supports JUnit XML (including Vitest JUnit output), <code>go test -json</code>, and <code>node --test</code>
+      via <code>wisemem-convert</code>.
+    </p>
+    <pre><code># Live check for an unmeasured prediction
+wisemem check "$ATTEMPT" --format junit --baseline before.xml \
+  --results after.xml --fail-on-regression
+
+# Or check an already-recorded attempt in ./sim-log
+wisemem check "$ATTEMPT" --fail-on-regression</code></pre>
+
+    <h2>What are the honest scope and limits of the benchmark?</h2>
+    <div class="callout">
+      The <a href="benchmark.html">benchmark</a> covers 86 isolated <code>codex exec</code> trials on one model
+      (<code>gpt-6.1-terra</code>): 70 controlled fixture runs and 16 public OSS replays. Briefings in those 86 trials injected
+      <code>pre_edit</code> output with curated failure notes into the initial prompt, while live risk-only hook latency and
+      byte overhead are measured separately in <code>benchmarks/benchmark_hooks.py</code>. Forcing manual <code>wisemem why</code>
+      lookups with local tests added <strong>+23.0% total tokens</strong> and <strong>+80.0% shell calls</strong>. On OpenClaw
+      <code>#213381</code>, 1 of 2 briefed trials still regressed—keep the deterministic CI gate in place.
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Wise Memory (<code>wisemem</code>) · MIT License</div>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="benchmark.html">Benchmarks</a>
+        <a href="prune.html">Prune</a>
+        <a href="cloud.html">Cloud</a>
+        <a href="../llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

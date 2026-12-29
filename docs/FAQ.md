@@ -26,11 +26,11 @@ See the [full example](../README.md#quickstart) for report names and case IDs. R
 
 ## My `CLAUDE.md` / `AGENTS.md` is bloated with workarounds for older models — how do I know what I can delete when upgrading to a smarter model?
 
-Use `wisemem-agent upgrade-plan` to find recorded changes kept under a different model that still need verification. Remove one workaround on a branch, rerun the same cases and compare the results. Review the decision yourself. Wise Memory cannot infer which unrecorded instructions are safe to delete.
+Run `wisemem-agent prune` (strictly read-only) to audit `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, and `.cursor/rules` for the 60-line heuristic, approximate token tax, dead repository file references, dated state snapshots, model-specific workarounds, and duplicates. Pair it with `wisemem-agent upgrade-plan` to find recorded changes kept under a different model that still need verification. Remove one workaround on a branch, rerun the same cases, and compare the results before deleting instructions.
 
 ## I switch between Claude Code, Codex, Gemini, OpenClaw, and Cursor every day. Is there a tool that detects model switches automatically without context bloat?
 
-Wise Memory compares the detected model with labels on recorded attempts. When nothing is flagged, the default risk-only text checks emit zero bytes. Gemini JSON hooks return `{}`. If a temporary switch is invisible to the tool, set `WISEMEM_MODEL` or pass `--model` explicitly.
+Wise Memory compares the detected model with labels on recorded attempts. When nothing is flagged, the default risk-only text checks emit **0 bytes** (`3 bytes` = `{}\n` with 0 context characters for Gemini JSON hooks). If a temporary switch is invisible to the tool, set `WISEMEM_MODEL` or pass `--model` explicitly.
 
 Claude Code and Gemini CLI have native startup and pre-edit hooks. Codex has a native startup hook. OpenClaw, Hermes and OpenCode can use the skill. Cursor and Codex per-file checks rely on the agent following instructions. See [integration details](INTEGRATIONS.md).
 
@@ -69,6 +69,6 @@ These are alternatives. Exit code `0` means the enabled gates passed, `1` means 
 
 ## Benchmark scope and limitations
 
-The [benchmark](BENCHMARK.md) covers 70 controlled trials and 16 open-source replays on one model. The runner injected `pre_edit` output with curated failure notes into the initial prompt. It did not time live hooks. Forcing manual lookups with local tests added **23.0%** total tokens and **80.0%** shell calls. The risk-only filter has no separate performance benchmark.
+The [benchmark](BENCHMARK.md) covers 70 controlled trials, 16 open-source replays on one model, 10 Day-1 repository scans, and a dedicated live hook latency & byte-overhead benchmark (`benchmarks/benchmark_hooks.py`). In the 86 coding-agent trials, the runner injected `pre_edit` output with curated failure notes into the initial prompt. Forcing manual lookups with local tests added **23.0%** total tokens and **80.0%** shell calls. In the separate live hook benchmark on CPython 3.15.3 (macOS arm64, `--no-home-config`), `risk-only` hooks emitted **0 bytes** text (`0` context chars; `3 bytes` = `{}\n` for Gemini JSON hooks) on clean files in a 200-attempt store (**-100.00%** vs. `3,499 B` capped `pre-edit --mode all` and **-100.00%** vs. `3,409 B` standalone `wisemem why`) and **796 bytes** (`794` context chars) on flagged files — **-80.09%** vs. **3,997 bytes** capped `pre-edit --mode all` (`3,995` chars) and **-82.02%** vs. **4,428 bytes** uncapped standalone `wisemem why` (`12.890 ms` in-process / `79.810 ms` subprocess median).
 
 On the proprietary held-out fixtures, CI pass rates went from **40% to 100%** across ten trials per arm. Across the four public projects, selected checks passed in **6/8** baseline trials and **7/8** briefed trials. One baseline attempt timed out and counted as a failure. Among evaluated trials, the figures were **6/7** and **7/8**. One of two briefed OpenClaw runs still regressed. Keep the CI gate in place.

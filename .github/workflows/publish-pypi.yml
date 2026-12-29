@@ -1,0 +1,122 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, verify and smoke-test distributions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 25
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Verify release tag matches wisemem.__version__ and pyproject.toml
+        if: github.event_name == 'release'
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import os
+          import tomllib
+          from pathlib import Path
+          import wisemem
+
+          tag = os.environ["RELEASE_TAG"]
+          expected_tag = f"v{wisemem.__version__}"
+          pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          pyproject_version = pyproject["project"]["version"]
+
+          assert pyproject_version == wisemem.__version__, (
+              f"pyproject.toml version ({pyproject_version!r}) != wisemem.__version__ ({wisemem.__version__!r})"
+          )
+          assert tag == expected_tag, (
+              f"release tag ({tag!r}) does not match expected tag ({expected_tag!r})"
+          )
+          print(f"Verified release tag {tag} matches wisemem.__version__ == {wisemem.__version__}")
+          PY
+
+      - name: Run full core unittest suite
+        run: PYTHONPATH=src python -m unittest discover -s tests -v
+
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+
+      - name: Verify root wheel metadata (0 deps, no pytest11)
+        run: |
+          python - <<'PY'
+          import glob
+          import zipfile
+          from email.parser import Parser
+
+          wheels = sorted(glob.glob("dist/wisemem-*.whl"))
+          assert len(wheels) == 1, f"expected 1 wisemem wheel, found: {wheels}"
+          with zipfile.ZipFile(wheels[0]) as zf:
+              meta_files = [name for name in zf.namelist() if name.endswith(".dist-info/METADATA")]
+              assert len(meta_files) == 1
+              metadata = Parser().parsestr(zf.read(meta_files[0]).decode("utf-8"))
+              requires_dist = metadata.get_all("Requires-Dist") or []
+              assert not requires_dist, f"root wheel must have zero Requires-Dist, found: {requires_dist}"
+              for ep_file in (n for n in zf.namelist() if n.endswith(".dist-info/entry_points.txt")):
+                  assert "pytest11" not in zf.read(ep_file).decode("utf-8"), "root wheel must not expose pytest11"
+          print(f"Verified {wheels[0]} metadata clean")
+          PY
+
+      - name: Smoke-test built wheel in isolated venv
+        run: |
+          python -m venv "$RUNNER_TEMP/wisemem-release-smoke"
+          "$RUNNER_TEMP/wisemem-release-smoke/bin/python" -m pip install --no-deps dist/wisemem-*.whl
+          env -u PYTHONPATH "$RUNNER_TEMP/wisemem-release-smoke/bin/wisemem" --version
+          env -u PYTHONPATH "$RUNNER_TEMP/wisemem-release-smoke/bin/wisemem-agent" --version
+          env -u PYTHONPATH "$RUNNER_TEMP/wisemem-release-smoke/bin/wisemem-mcp" --version
+          env -u PYTHONPATH "$RUNNER_TEMP/wisemem-release-smoke/bin/wisemem-convert" --version
+          env -u PYTHONPATH "$RUNNER_TEMP/wisemem-release-smoke/bin/wisemem-server" --version
+          env -u PYTHONPATH "$RUNNER_TEMP/wisemem-release-smoke/bin/wisemem" scan --repo . --max-commits 20
+
+      - name: Upload tested distribution artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wisemem-dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 5
+
+  publish:
+    name: Publish tested artifact to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/wisemem
+    permissions:
+      id-token: write
+    steps:
+      - name: Download verified distribution artifacts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wisemem-dist
+          path: dist/
+
+      - name: Publish distributions to PyPI via OIDC Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+          verify-metadata: true

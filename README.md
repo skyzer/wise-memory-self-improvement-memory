@@ -1,6 +1,6 @@
 # Wise Memory — Self-Improvement Memory (`wisemem`)
 
-[FAQ](docs/FAQ.md) · [Benchmark and limitations](docs/BENCHMARK.md) · [Agent integrations](docs/INTEGRATIONS.md) · [LLM guide](llms.txt)
+[Website (`wisemem.ai`)](https://wisemem.ai) · [FAQ](docs/FAQ.md) · [Benchmark and limitations](docs/BENCHMARK.md) · [Agent integrations](docs/INTEGRATIONS.md) · [Cloudflare setup](docs/CLOUDFLARE_SETUP.md) · [LLM guide](llms.txt)
 
 **An experiment log for changes that are measured by a test.** Before you run the test, you write down which cases your change should fix. After the run, the log computes what was fixed, missed and regressed against a baseline run, and records whether you kept or dropped the change. A dropped attempt stays in the log, so the next person (or agent) can query what was already tried on the same file, case or problem before starting over.
 
@@ -30,7 +30,7 @@ wisemem-agent init --scope both --apply # also wires global hooks (~/.claude, ~/
 
 From that point on, switching between **Claude Code**, **Codex**, **Gemini CLI**, **Antigravity (Gemini Neon)**, **OpenClaw**, **Hermes**, **Pi**, **OpenCode**, **Goose**, **Kimi Code**, **Grok CLI**, **Cursor**, **Windsurf**, **Continue**, **Aider**, or any other model/agent (via generic env vars like `OLLAMA_MODEL`, `OPENROUTER_MODEL`, `DEEPSEEK_MODEL`, `QWEN_MODEL`, `XAI_MODEL`, `AGENT_MODEL`, `LLM_MODEL`, `WISEMEM_MODEL`) works without manual model flags:
 - **Automatic model-switch & upgrade detection:** `wisemem-agent record` stamps `(harness, model, effort)` using `--model` / `WISEMEM_MODEL` override → hook stdin `model` payload (when the harness supplies one) → harness/provider env vars → the harness's configured default model in local config (`source: "home-config"`; if an ephemeral in-session `/model` switch neither updates config/env nor passes stdin `model`, pass `--model` or `WISEMEM_MODEL`). When you switch models or harnesses later, `wisemem-agent session-start`, `wisemem-agent pre-edit`, and `wisemem-agent upgrade-plan` (no `--reference` required) detect kept workarounds that carry a different recorded `model` label/instrument and have not yet been re-verified by a strictly later clean kept run under the detected model.
-- **Low-noise / risk-only gating by default:** removes routine manual `wisemem why` lookups on unflagged files, and `pre-edit` & `session-start` emit **0 bytes** (`{}` for Gemini JSON hooks) when `./sim-log` is absent or no dropped attempts, audit-flagged kept attempts, or unverified cross-model drift apply (designed directly from the overhead causes measured in the 86-trial benchmark below; the risk-only filter itself has not been separately re-benchmarked).
+- **Low-noise / risk-only gating by default:** removes routine manual `wisemem why` lookups on unflagged files, and `pre-edit` & `session-start` emit **0 bytes** (`3 bytes` = `{}\n` with 0 context characters for Gemini JSON hooks) when `./sim-log` is absent or no dropped attempts, audit-flagged kept attempts, or unverified cross-model drift apply — cutting clean-file stdout by **100.00%** (vs. both capped `pre-edit --mode all` and standalone `wisemem why`) and flagged-file stdout (`796 B` / `794` context chars) by **80.09%** vs. capped `pre-edit --mode all` (`3,997 B`) and **82.02%** vs. standalone `wisemem why` (`4,428 B`) on a 200-attempt store (`12.890 ms` in-process / `79.810 ms` subprocess median; see [`docs/BENCHMARK.md`](docs/BENCHMARK.md)).
 - **Native hooks vs. skill & instruction-file guidance:** Claude Code (`SessionStart` + `PreToolUse`), Gemini CLI (`BeforeAgent` + `BeforeTool`), and Codex (`SessionStart`) run native hooks automatically; OpenClaw, Hermes, Pi, OpenCode, and Goose get an auto-wired `wisemem/SKILL.md` under their global skills directory; Antigravity, Kimi Code, Grok CLI, Cursor, Windsurf, Continue, Aider, and Codex per-file edits rely on `AGENTS.md` / `GEMINI.md` plus the `Flagged files` index emitted by `session-start` (coverage on skill/instruction-only harnesses depends on the agent following its skill or `AGENTS.md`).
 - **Pre-existing red tests vs. new regressions:** `wisemem measure` / `wisemem-agent record` and `wisemem check --fail-on-regression` separate new regressions from already-red tests automatically.
 - **Re-runnable agent discovery:** re-running `wisemem-agent init --scope both --apply` after installing a newly supported harness discovers and wires it idempotently.
@@ -277,6 +277,10 @@ Each read-only command emits one JSON object on stdout when `--output json` is s
 | `sim.init.v1` | `wisemem-agent init` | `schema`, `scope`, `applied`, `store`, `runtime`, `installed_agents`, `actions` |
 | `sim.sync.v1` | `wisemem-agent sync` | `schema`, `remote`, `direction`, `dry_run`, `note`, `pushed`, `pulled`, `upgraded_remote`, `upgraded_local`, `unchanged`, `conflicts`, `ok` |
 | `sim.upgrade_plan.v1` | `wisemem-agent upgrade-plan` | `schema`, `store`, `evaluator_filter`, `reference`, `counts`, `unique_files`, `unique_fixed_cases`, `different_setting_from_reference`, `command_templates`, `flagged_kept_for_human_review` |
+| `sim.prune.v1` | `wisemem-agent prune` | `schema`, `read_only`, `repo_root`, `heuristic_note`, `limits`, `caps_hit`, `totals`, `files`, `duplicates`, `skipped`, `store_cross_reference`, `cleanup_plan` |
+| `sim.evolve_context.v1` | `wisemem-agent evolve context` | `schema`, `store`, `store_exists`, `query`, `runtime`, `note`, `counts`, `tried_edits`, `unresolved_dropped_traps`, `model_drift` |
+| `sim.evolve_step.v1` | `wisemem-agent evolve step` | `schema`, `status`, `attempt_id`, `policy`, `kept`, `policy_reason`, `recommended_action`, `returncode`, `timed_out`, `error`, `stdout_excerpt`, `stderr_excerpt`, `summary`, `attempt`, `runtime` |
+| `sim.capture_state.v1` | `wisemem-agent capture-status` | `schema`, `state_dir`, `state_exists`, `baseline`, `pending_prediction`, `latest_pending_run_id`, `pending_runs`, `finalized_runs`, `counts` |
 
 ## Opt-In Companion Tools (zero external dependencies)
 
@@ -301,9 +305,33 @@ wisemem-agent --store ./sim-log record <attempt-id> --format junit \
 # 4. Model-upgrade re-verification checklist (auto-detects active model if --reference is omitted)
 wisemem-agent --store ./sim-log upgrade-plan --output markdown
 
-# 5. Additive bidirectional sync with a wisemem-server remote
+# 5. Read-only CLAUDE.md / AGENTS.md / .cursor/rules bloat & stale-workaround audit
+wisemem-agent --store ./sim-log prune --repo-root .
+
+# 6. Crash-recoverable auto-capture (keeps state strictly outside --store in .wisemem-state/)
+wisemem-agent --store ./sim-log capture-test --results baseline.xml --format junit
+wisemem-agent --store ./sim-log capture-start --problem retry --what "Retry timeout" --file src/retry.py --predict 'Retry::timeout'
+wisemem-agent --store ./sim-log capture-test --results candidate.xml --format junit
+wisemem-agent --store ./sim-log capture-revert --if-reverted --note "broke HTTP 503"
+
+# 7. Safe outer-loop harness optimizer bridge (explicit argv, no shell, no git checkout)
+wisemem-agent --store ./sim-log evolve context --problem retry --output markdown
+wisemem-agent --store ./sim-log evolve step --problem retry --what "Tighter timeout" \
+  --file src/retry.py --predict 'Retry::timeout' --baseline baseline.xml --format junit \
+  -- pytest --junitxml={results}
+
+# 8. Additive bidirectional sync with a wisemem-server remote
 WISEMEM_TOKEN="$WISEMEM_WRITE_TOKEN" wisemem-agent --store ./sim-log sync --remote https://wisemem.internal.example
 ```
+
+### Optional Separate Test-Runner Packages & Multi-Tenant Cloud MVP
+
+Kept strictly outside the zero-dependency root `wisemem` wheel so `pip install wisemem` never auto-loads test plugins or pulls third-party packages:
+
+- **`packages/wisemem-pytest/` (`wisemem-pytest`):** Separate optional `pytest` plugin requiring explicit trusted activation (`WISEMEM_PYTEST_ENABLE=1`), accurate `setup`/`call`/`teardown` phase aggregation, incomplete-run refusal, and atomic `sim.eval_result.v2` snapshots.
+- **`packages/vitest-reporter/` (`@wisemem/vitest-reporter`):** Zero-dependency ESM package exporting both `WiseMemVitestReporter` and `WiseMemJestReporter` with `autoCapture` strictly off by default and explicit absolute binary validation when enabled.
+- **`cloud/` (`wisemem-saas`):** Standalone multi-tenant FastAPI + SQLite/PostgreSQL MVP with `wisemem-agent sync`-compatible API, consent-gated GitHub App ("Wise Check") aggregate **Recorded Experiment History** PR comments, SSRF-hardened Public Repo Grader + dynamic SVG badges, Interactive Model-Upgrade Workbench API, stateless read-only Remote MCP (`POST /mcp`), and Stripe billing webhooks (see [`cloud/README.md`](cloud/README.md)).
+- **`site/` (`wisemem.ai`):** Pure static landing, docs, Repo Grader, and Workbench site ready for Cloudflare Pages & GitHub Pages (see [`docs/CLOUDFLARE_SETUP.md`](docs/CLOUDFLARE_SETUP.md)).
 
 ### Stdio MCP Server (`wisemem-mcp`)
 
@@ -419,5 +447,7 @@ Wise Memory `1.0.0` is the first stable release of the store-only experiment log
 ```bash
 python3 -m unittest discover -s tests -v
 ```
+
+<!-- mcp-name: io.github.skyzer/wisemem -->
 
 MIT licence.

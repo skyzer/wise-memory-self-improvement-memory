@@ -1,0 +1,42 @@
+{
+  "name": "@wisemem/vitest-reporter",
+  "version": "1.1.0",
+  "description": "Zero-dependency ESM Vitest and Jest reporters for Wise Memory — emits strict sim.eval_result.v2 snapshots.",
+  "type": "module",
+  "main": "./index.mjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.mjs"
+    }
+  },
+  "files": [
+    "index.mjs",
+    "index.d.ts",
+    "README.md"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "wisemem",
+    "wise-memory",
+    "vitest",
+    "vitest-reporter",
+    "jest",
+    "jest-reporter",
+    "testing",
+    "evals",
+    "experiment-log"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/skyzer/wise-memory-self-improvement-memory.git",
+    "directory": "packages/vitest-reporter"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

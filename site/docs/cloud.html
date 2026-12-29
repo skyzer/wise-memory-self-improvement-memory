@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wise Memory Cloud &amp; Team Sync — wisemem.ai</title>
+  <meta name="description" content="Multi-tenant team sync compatible with wisemem-agent sync, GitHub App Wise Check with public-repo confidentiality guards, Model-Upgrade Workbench, and stateless read-only Remote MCP.">
+  <link rel="canonical" href="https://wisemem.ai/docs/cloud">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">wm</span>
+        <span>Wise Memory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="benchmark.html">Benchmarks</a>
+        <a href="prune.html">Prune</a>
+        <a href="cloud.html" aria-current="page">Cloud</a>
+        <a class="nav-cta" href="https://github.com/skyzer/wise-memory-self-improvement-memory">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <div class="eyebrow">Multi-Tenant Control Plane · wisemem-saas</div>
+    <h1>Wise Memory Cloud &amp; Team Sync</h1>
+    <p>
+      <code>wisemem-saas</code> (in <code>cloud/</code>) is a standalone FastAPI package that scales Wise Memory across teams
+      without adding a single third-party dependency to the core <code>wisemem</code> wheel.
+    </p>
+
+    <h2>1. Direct <code>wisemem-agent sync</code> Compatibility</h2>
+    <p>
+      Sync local <code>./sim-log</code> stores directly against Wise Memory Cloud using conditional <code>ETag</code>,
+      <code>If-None-Match: *</code>, <code>If-Match</code>, and <code>snapshot</code> pagination consistency checks.
+      Unmeasured predictions upgrade to measured records only when prediction identity matches identically; already-measured
+      records are never silently overwritten (<code>409 Conflict</code> / <code>412 Precondition Failed</code>).
+    </p>
+    <pre><code>export WISEMEM_TOKEN="wm_your_write_scoped_api_key"
+wisemem-agent --store ./sim-log sync \
+  --remote https://api.wisemem.ai/v1/repos/backend</code></pre>
+
+    <h2>2. GitHub App &ldquo;Wise Check&rdquo; (Confidentiality-First)</h2>
+    <ul>
+      <li><strong>HMAC-SHA256 &amp; durable replay inbox:</strong> Verifies <code>X-Hub-Signature-256</code> over bounded raw bytes (&le; 1 MiB) before JSON parsing and persists <code>X-GitHub-Delivery</code> in <code>webhook_deliveries</code> before side effects.</li>
+      <li><strong>Public-repo consent guard:</strong> Never comments on public repositories unless explicitly opted in (<code>public_pr_comments_enabled</code>).</li>
+      <li><strong>Aggregate-only on public PRs:</strong> Public PR comments emit ONLY aggregate counts (touched files, dropped count, flagged kept count) plus your authenticated dashboard URL—never raw notes, case IDs, prompts, or private paths.</li>
+      <li><strong>Honest heading &amp; single bot comment:</strong> Uses <code>## Wise Memory — Recorded Experiment History</code>, discloses GitHub&rsquo;s 3,000-file pagination cap when truncated, and updates only its stored bot <code>comment_id</code>.</li>
+    </ul>
+
+    <h2>3. Stateless Read-Only Remote MCP (<code>POST /mcp</code>)</h2>
+    <p>
+      Connect remote agents safely without exposing write operations or SaaS host filesystems:
+    </p>
+    <ul>
+      <li>Pinned <code>MCP-Protocol-Version: 2025-03-26</code> header and configurable browser <code>Origin</code> allowlist.</li>
+      <li>Authenticated Bearer API key required on every HTTP call, with strict 128 KiB request and 512 KiB response limits.</li>
+      <li>Exposes strictly 3 read-only tools: <code>wisemem_why</code>, <code>wisemem_tldr</code>, and <code>wisemem_upgrade_plan</code> (which requires an explicit <code>model</code> parameter and never inspects host <code>$HOME</code> or environment variables).</li>
+    </ul>
+
+    <h2>4. Multi-Tenant Isolation &amp; Billing</h2>
+    <ul>
+      <li>Composite tenant foreign keys across <code>orgs</code>, <code>api_keys</code>, <code>repos</code>, <code>attempts</code>, and <code>workbench_reviews</code> (SQLite WAL or PostgreSQL).</li>
+      <li>Scoped SHA-256 API keys (<code>read</code> &lt; <code>write</code> &lt; <code>admin</code>) with expiry, revocation, and <code>403</code> cross-tenant org checks.</li>
+      <li>Stripe webhooks verified via raw-body HMAC-SHA256 with 300s timestamp tolerance, durable event deduplication, and strict <code>STRIPE_PRICE_MAP</code> allowlist.</li>
+    </ul>
+
+    <h2 id="self-host">5. Self-Host with Docker or Railway</h2>
+    <pre><code># Build from the repository root so core wisemem + cloud/ install cleanly
+docker build -f cloud/Dockerfile -t wisemem-saas .
+docker run -p 8080:8080 \
+  -e DATABASE_URL="postgresql://user:pass@host:5432/wisemem" \
+  -e GITHUB_WEBHOOK_SECRET="..." \
+  wisemem-saas</code></pre>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Wise Memory (<code>wisemem</code>) · MIT License</div>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="benchmark.html">Benchmarks</a>
+        <a href="prune.html">Prune</a>
+        <a href="../llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

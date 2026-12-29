@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prune &amp; Model Upgrades — Wise Memory (wisemem.ai)</title>
+  <meta name="description" content="Audit bloated CLAUDE.md and AGENTS.md instruction files and re-verify old model workarounds with test-measured evidence using wisemem-agent prune and upgrade-plan.">
+  <link rel="canonical" href="https://wisemem.ai/docs/prune">
+  <link rel="stylesheet" href="../styles.css">
+  <script src="../app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand" href="../index.html">
+        <span class="brand-mark">wm</span>
+        <span>Wise Memory</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="../index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="benchmark.html">Benchmarks</a>
+        <a href="prune.html" aria-current="page">Prune</a>
+        <a href="cloud.html">Cloud</a>
+        <a class="nav-cta" href="https://github.com/skyzer/wise-memory-self-improvement-memory">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container doc-shell">
+    <div class="eyebrow">Model-Upgrade Workflow · Prune &amp; Re-Verify</div>
+    <h1>Pruning Stale Model Workarounds Safely</h1>
+    <p>
+      Every model upgrade leaves behind old guardrails in <code>CLAUDE.md</code>, <code>AGENTS.md</code>, and prompt templates
+      that were written to patch an earlier model&rsquo;s quirks. Deleting them blindly risks re-introducing production
+      regressions; keeping them forever bloats every session&rsquo;s token budget.
+    </p>
+
+    <div class="callout callout-emerald">
+      <strong>Core principle:</strong> Wise Memory never claims an old workaround is automatically safe to delete.
+      It surfaces which kept attempts were measured under an older model, checks whether a strictly newer clean run under the
+      target model has re-verified them, and generates exact <code>wisemem predict</code> templates to test removal safely.
+    </div>
+
+    <h2>Step 1 — Audit instruction files &amp; kept model drift</h2>
+    <pre><code># Read-only audit of instruction bloat &amp; cross-model workarounds
+wisemem-agent prune
+
+# Build a re-verification checklist for your active (or explicit) target model
+wisemem-agent upgrade-plan --model claude-opus-4-6</code></pre>
+
+    <h2>Step 2 — Understand test-measured <code>reverified</code> vs. manual review</h2>
+    <p>
+      In both the CLI and <a href="cloud.html">Wise Memory Cloud&rsquo;s Model-Upgrade Workbench</a>, an older kept attempt is
+      marked <strong><code>reverified: true</code></strong> ONLY when a strictly newer kept run under the target model meets
+      every evidence requirement:
+    </p>
+    <ul>
+      <li>Same <code>problem</code> slug, <code>evaluator</code>, and <code>benchmark</code>.</li>
+      <li>File list is a superset of the original attempt&rsquo;s <code>files</code>.</li>
+      <li>All previously fixed cases pass in the verifying run (and the original attempt had at least one fixed case).</li>
+      <li>Strictly newer timestamps: <code>measured.results_time</code> is strictly greater than <code>max(measured.at, measured.results_time)</code> of the original attempt, and <code>measured.at</code> is strictly greater than the original <code>measured.at</code> (and in Cloud Workbench, also strictly greater than the original <code>results_time</code>).</li>
+      <li><strong>Zero audit flags</strong> on the verifying run: no regressions, no <code>kept_without_fix</code>, no late prediction, and no uncommitted edits.</li>
+    </ul>
+    <p>
+      Manual workbench triage statuses (<code>pending_review</code>, <code>acknowledged</code>, <code>archived</code>) are
+      stored separately and <strong>never</strong> flip <code>reverified</code> to <code>true</code>.
+    </p>
+
+    <h2>Step 3 — Test removing one workaround on a branch</h2>
+    <pre><code># 1. Predict the exact cases that must stay green after removing the workaround
+wisemem predict --problem chf-invoice-rounding \
+  --what "Remove legacy claude-3.5 CHF rounding prompt workaround under claude-opus-4-6" \
+  --file src/billing/rounding.py \
+  --predict tests/test_billing.py::test_chf_rounding_005
+
+# 2. Run baseline &amp; candidate test suites and record with auto-stamped model
+wisemem-agent record &lt;attempt-id&gt; --format junit \
+  --baseline before.xml --results after.xml --kept</code></pre>
+
+    <h2>Zero-noise automatic switching</h2>
+    <p>
+      Once wired via <code>wisemem-agent init --apply</code>, Wise Memory automatically detects switches across Claude Code,
+      Codex, Gemini CLI, Antigravity, OpenClaw, Hermes, Pi, OpenCode, Goose, Kimi, Grok, Cursor, Windsurf, Continue, and Aider.
+      When no unverified drift or dropped traps apply, hooks emit <strong>0 bytes</strong> (<code>{}</code> on Gemini JSON hooks).
+    </p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Wise Memory (<code>wisemem</code>) · MIT License</div>
+      <div class="footer-links">
+        <a href="../index.html">Home</a>
+        <a href="faq.html">FAQ</a>
+        <a href="benchmark.html">Benchmarks</a>
+        <a href="cloud.html">Cloud</a>
+        <a href="../llms.txt">llms.txt</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

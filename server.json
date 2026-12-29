@@ -1,0 +1,51 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.skyzer/wisemem",
+  "title": "Wise Memory (wisemem)",
+  "description": "Zero-dependency experiment & model-switch memory log for coding agents (read-only by default).",
+  "version": "1.1.0",
+  "websiteUrl": "https://wisemem.ai",
+  "repository": {
+    "url": "https://github.com/skyzer/wise-memory-self-improvement-memory",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "wisemem",
+      "version": "1.1.0",
+      "runtimeHint": "uvx",
+      "runtimeArguments": [
+        {
+          "type": "positional",
+          "value": "--from",
+          "description": "Pass the PyPI package identifier to uvx --from so packageArguments invoke wisemem-mcp"
+        }
+      ],
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "wisemem-mcp",
+          "description": "Invoke the wisemem-mcp stdio MCP server entry point"
+        },
+        {
+          "type": "named",
+          "name": "--store",
+          "description": "Path to the Wise Memory store directory",
+          "format": "filepath",
+          "default": "./sim-log",
+          "isRequired": false
+        },
+        {
+          "type": "positional",
+          "value": "--read-only",
+          "description": "Disable write tools at dispatch (recommended safe default)"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

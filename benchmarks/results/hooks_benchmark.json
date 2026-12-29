@@ -1,0 +1,1219 @@
+{
+  "schema": "wisemem.hooks_benchmark.v1",
+  "recorded_at": "2026-12-29T11:26:50Z",
+  "environment": {
+    "wisemem_version": "1.1.0",
+    "python_version": "3.15.3",
+    "python_implementation": "CPython",
+    "os": "Darwin",
+    "os_release": "27.0.0",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "cpu_count": 18,
+    "cli_invocation": "python3 -m wisemem_agent.cli ... --no-home-config (hooks) / python3 -m wisemem.cli ... why --output text (standalone why)",
+    "no_home_config": true
+  },
+  "methodology": {
+    "in_process_iterations": 50,
+    "in_process_warmup": 3,
+    "subprocess_iterations": 15,
+    "subprocess_warmup": 1,
+    "p95_method": "nearest_rank",
+    "active_model": "gpt-5.4",
+    "prior_models": [
+      "claude-sonnet-4-5",
+      "gemini-2.5-pro"
+    ],
+    "hook_all_mode_max_chars": 4000,
+    "hook_risk_only_max_chars": 1600,
+    "comparator_note": "pre-edit --mode all prepends the untrusted-data framing header and caps output at 4000 characters; standalone `wisemem why --file ...` (`format_why_text(why(...))`) emits uncapped full `why` output with no hook header.",
+    "utf8_bytes_vs_chars_note": "stdout_bytes measures exact UTF-8 bytes emitted on stdout; context_chars measures Python string length of the context payload (em-dashes such as '—' encode to 3 UTF-8 bytes per 1 character, so stdout_bytes can slightly exceed context_chars).",
+    "token_estimate_note": "approx_tokens_chars_div_4 and stdout_approx_tokens_chars_div_4 are simple len(chars) / 4 heuristics, NOT exact BPE/SentencePiece model tokenizer counts.",
+    "gemini_empty_envelope_note": "Gemini CLI JSON hooks require a valid JSON object even when silent, so empty gemini-hook-json responses emit exactly 3 bytes ('{}\\n') with 0 context characters."
+  },
+  "fixtures": {
+    "absent_0": {
+      "total_attempts": 0,
+      "clean_kept_active_model": 0,
+      "dropped_regressions": 0,
+      "cross_model_kept": 0,
+      "clean_file_attempts": 0,
+      "flagged_file_attempts": 0
+    },
+    "clean_20": {
+      "total_attempts": 20,
+      "clean_kept_active_model": 20,
+      "dropped_regressions": 0,
+      "cross_model_kept": 0,
+      "clean_file_attempts": 3,
+      "flagged_file_attempts": 0
+    },
+    "populated_20": {
+      "total_attempts": 20,
+      "clean_kept_active_model": 14,
+      "dropped_regressions": 3,
+      "cross_model_kept": 3,
+      "clean_file_attempts": 3,
+      "flagged_file_attempts": 5
+    },
+    "populated_200": {
+      "total_attempts": 200,
+      "clean_kept_active_model": 170,
+      "dropped_regressions": 15,
+      "cross_model_kept": 15,
+      "clean_file_attempts": 5,
+      "flagged_file_attempts": 6
+    }
+  },
+  "summary": {
+    "absent_store_stdout_bytes": {
+      "text": 0,
+      "claude_hook_json": 0,
+      "codex_hook_json": 0,
+      "gemini_hook_json": 3
+    },
+    "absent_store_session_start_median_ms": {
+      "text": {
+        "in_process": 0.015,
+        "subprocess": 66.716
+      },
+      "claude_hook_json": {
+        "in_process": 0.015,
+        "subprocess": 66.686
+      },
+      "codex_hook_json": {
+        "in_process": 0.014,
+        "subprocess": 69.921
+      },
+      "gemini_hook_json": {
+        "in_process": 0.014,
+        "subprocess": 63.947
+      }
+    },
+    "clean_file_20_attempts": {
+      "risk_only_text_bytes": 0,
+      "risk_only_context_chars": 0,
+      "risk_only_gemini_bytes": 3,
+      "capped_all_mode_text_bytes": 2248,
+      "capped_all_mode_context_chars": 2246,
+      "standalone_why_text_bytes": 2158,
+      "standalone_why_context_chars": 2158,
+      "byte_reduction_vs_capped_all_pct": 100.0,
+      "byte_reduction_vs_standalone_why_pct": 100.0
+    },
+    "clean_file_200_attempts": {
+      "risk_only_text_bytes": 0,
+      "risk_only_context_chars": 0,
+      "risk_only_gemini_bytes": 3,
+      "capped_all_mode_text_bytes": 3499,
+      "capped_all_mode_context_chars": 3497,
+      "standalone_why_text_bytes": 3409,
+      "standalone_why_context_chars": 3409,
+      "byte_reduction_vs_capped_all_pct": 100.0,
+      "byte_reduction_vs_standalone_why_pct": 100.0
+    },
+    "flagged_file_20_attempts": {
+      "risk_only_text_bytes": 796,
+      "risk_only_context_chars": 794,
+      "capped_all_mode_text_bytes": 3894,
+      "capped_all_mode_context_chars": 3892,
+      "standalone_why_text_bytes": 3804,
+      "standalone_why_context_chars": 3804,
+      "byte_reduction_vs_capped_all_pct": 79.56,
+      "byte_reduction_vs_standalone_why_pct": 79.07
+    },
+    "flagged_file_200_attempts": {
+      "risk_only_text_bytes": 796,
+      "risk_only_context_chars": 794,
+      "capped_all_mode_text_bytes": 3997,
+      "capped_all_mode_context_chars": 3995,
+      "standalone_why_text_bytes": 4428,
+      "standalone_why_context_chars": 4428,
+      "byte_reduction_vs_capped_all_pct": 80.09,
+      "byte_reduction_vs_standalone_why_pct": 82.02
+    },
+    "median_latency_ms": {
+      "absent_session_start_text_in_process": 0.015,
+      "absent_session_start_text_subprocess": 66.716,
+      "absent_session_start_claude_in_process": 0.015,
+      "absent_session_start_claude_subprocess": 66.686,
+      "absent_session_start_codex_in_process": 0.014,
+      "absent_session_start_codex_subprocess": 69.921,
+      "absent_session_start_gemini_in_process": 0.014,
+      "absent_session_start_gemini_subprocess": 63.947,
+      "store_20_clean_pre_edit_in_process": 1.347,
+      "store_20_clean_pre_edit_subprocess": 64.102,
+      "store_20_clean_standalone_why_in_process": 1.299,
+      "store_20_clean_standalone_why_subprocess": 41.671,
+      "store_20_flagged_pre_edit_in_process": 1.383,
+      "store_20_flagged_pre_edit_subprocess": 64.823,
+      "store_20_flagged_standalone_why_in_process": 1.363,
+      "store_20_flagged_standalone_why_subprocess": 39.971,
+      "store_200_clean_pre_edit_in_process": 13.233,
+      "store_200_clean_pre_edit_subprocess": 86.572,
+      "store_200_clean_standalone_why_in_process": 13.085,
+      "store_200_clean_standalone_why_subprocess": 54.188,
+      "store_200_flagged_pre_edit_in_process": 12.89,
+      "store_200_flagged_pre_edit_subprocess": 79.81,
+      "store_200_flagged_standalone_why_in_process": 12.34,
+      "store_200_flagged_standalone_why_subprocess": 51.678,
+      "store_200_session_start_in_process": 13.588,
+      "store_200_session_start_subprocess": 77.547
+    }
+  },
+  "results": {
+    "absent_session_start_text": {
+      "name": "absent_session_start_text",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "text",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.014,
+        "median_ms": 0.015,
+        "p95_ms": 0.018,
+        "max_ms": 0.042,
+        "mean_ms": 0.016
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.214,
+        "median_ms": 66.716,
+        "p95_ms": 75.12,
+        "max_ms": 75.12,
+        "mean_ms": 66.325
+      }
+    },
+    "absent_session_start_claude": {
+      "name": "absent_session_start_claude",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.014,
+        "median_ms": 0.015,
+        "p95_ms": 0.018,
+        "max_ms": 0.024,
+        "mean_ms": 0.015
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.544,
+        "median_ms": 66.686,
+        "p95_ms": 70.244,
+        "max_ms": 70.244,
+        "mean_ms": 66.521
+      }
+    },
+    "absent_session_start_codex": {
+      "name": "absent_session_start_codex",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "codex-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.014,
+        "median_ms": 0.014,
+        "p95_ms": 0.016,
+        "max_ms": 0.023,
+        "mean_ms": 0.015
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 64.252,
+        "median_ms": 69.921,
+        "p95_ms": 83.266,
+        "max_ms": 83.266,
+        "mean_ms": 71.311
+      }
+    },
+    "absent_session_start_gemini": {
+      "name": "absent_session_start_gemini",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 3,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.75,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.014,
+        "median_ms": 0.014,
+        "p95_ms": 0.016,
+        "max_ms": 0.017,
+        "mean_ms": 0.015
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 60.735,
+        "median_ms": 63.947,
+        "p95_ms": 72.791,
+        "max_ms": 72.791,
+        "mean_ms": 64.288
+      }
+    },
+    "absent_pre_edit_text": {
+      "name": "absent_pre_edit_text",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.042,
+        "median_ms": 0.042,
+        "p95_ms": 0.07,
+        "max_ms": 0.075,
+        "mean_ms": 0.045
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 59.922,
+        "median_ms": 63.893,
+        "p95_ms": 68.636,
+        "max_ms": 68.636,
+        "mean_ms": 64.24
+      }
+    },
+    "absent_pre_edit_claude": {
+      "name": "absent_pre_edit_claude",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.042,
+        "median_ms": 0.042,
+        "p95_ms": 0.046,
+        "max_ms": 0.052,
+        "mean_ms": 0.043
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 61.495,
+        "median_ms": 63.373,
+        "p95_ms": 66.623,
+        "max_ms": 66.623,
+        "mean_ms": 63.821
+      }
+    },
+    "absent_pre_edit_gemini": {
+      "name": "absent_pre_edit_gemini",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 3,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.75,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 0.042,
+        "median_ms": 0.044,
+        "p95_ms": 0.058,
+        "max_ms": 0.114,
+        "mean_ms": 0.046
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 60.643,
+        "median_ms": 62.072,
+        "p95_ms": 65.32,
+        "max_ms": 65.32,
+        "mean_ms": 62.593
+      }
+    },
+    "clean_20_session_start_text": {
+      "name": "clean_20_session_start_text",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "text",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.26,
+        "median_ms": 1.3,
+        "p95_ms": 1.492,
+        "max_ms": 1.657,
+        "mean_ms": 1.319
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.666,
+        "median_ms": 64.579,
+        "p95_ms": 65.015,
+        "max_ms": 65.015,
+        "mean_ms": 64.439
+      }
+    },
+    "clean_20_session_start_claude": {
+      "name": "clean_20_session_start_claude",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.246,
+        "median_ms": 1.298,
+        "p95_ms": 1.581,
+        "max_ms": 2.907,
+        "mean_ms": 1.365
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.399,
+        "median_ms": 64.311,
+        "p95_ms": 65.874,
+        "max_ms": 65.874,
+        "mean_ms": 64.277
+      }
+    },
+    "clean_20_session_start_codex": {
+      "name": "clean_20_session_start_codex",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "codex-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.259,
+        "median_ms": 1.306,
+        "p95_ms": 1.491,
+        "max_ms": 1.548,
+        "mean_ms": 1.326
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.94,
+        "median_ms": 64.441,
+        "p95_ms": 70.718,
+        "max_ms": 70.718,
+        "mean_ms": 65.021
+      }
+    },
+    "clean_20_session_start_gemini": {
+      "name": "clean_20_session_start_gemini",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 3,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.75,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.232,
+        "median_ms": 1.299,
+        "p95_ms": 1.496,
+        "max_ms": 1.556,
+        "mean_ms": 1.326
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.435,
+        "median_ms": 64.737,
+        "p95_ms": 73.142,
+        "max_ms": 73.142,
+        "mean_ms": 64.952
+      }
+    },
+    "store_20_session_start_text": {
+      "name": "store_20_session_start_text",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "text",
+      "stdout_bytes": 1604,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 400.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.273,
+        "median_ms": 1.336,
+        "p95_ms": 1.45,
+        "max_ms": 1.548,
+        "mean_ms": 1.349
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.187,
+        "median_ms": 64.218,
+        "p95_ms": 67.442,
+        "max_ms": 67.442,
+        "mean_ms": 64.479
+      }
+    },
+    "store_20_session_start_claude": {
+      "name": "store_20_session_start_claude",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 1698,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 423.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.289,
+        "median_ms": 1.353,
+        "p95_ms": 1.566,
+        "max_ms": 1.646,
+        "mean_ms": 1.376
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.373,
+        "median_ms": 64.31,
+        "p95_ms": 65.999,
+        "max_ms": 65.999,
+        "mean_ms": 64.467
+      }
+    },
+    "store_20_session_start_codex": {
+      "name": "store_20_session_start_codex",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "codex-hook-json",
+      "stdout_bytes": 1698,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 423.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.298,
+        "median_ms": 1.361,
+        "p95_ms": 1.577,
+        "max_ms": 1.622,
+        "mean_ms": 1.379
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.253,
+        "median_ms": 64.726,
+        "p95_ms": 66.236,
+        "max_ms": 66.236,
+        "mean_ms": 64.738
+      }
+    },
+    "store_20_session_start_gemini": {
+      "name": "store_20_session_start_gemini",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 1697,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 423.25,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.299,
+        "median_ms": 1.336,
+        "p95_ms": 1.514,
+        "max_ms": 1.554,
+        "mean_ms": 1.362
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.33,
+        "median_ms": 64.861,
+        "p95_ms": 67.056,
+        "max_ms": 67.056,
+        "mean_ms": 64.859
+      }
+    },
+    "store_20_clean_file_risk_only_text": {
+      "name": "store_20_clean_file_risk_only_text",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.29,
+        "median_ms": 1.347,
+        "p95_ms": 1.547,
+        "max_ms": 1.654,
+        "mean_ms": 1.367
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.004,
+        "median_ms": 64.102,
+        "p95_ms": 65.399,
+        "max_ms": 65.399,
+        "mean_ms": 64.272
+      }
+    },
+    "store_20_clean_file_risk_only_claude": {
+      "name": "store_20_clean_file_risk_only_claude",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.291,
+        "median_ms": 1.342,
+        "p95_ms": 1.546,
+        "max_ms": 1.567,
+        "mean_ms": 1.359
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.026,
+        "median_ms": 65.407,
+        "p95_ms": 68.144,
+        "max_ms": 68.144,
+        "mean_ms": 65.522
+      }
+    },
+    "store_20_clean_file_risk_only_gemini": {
+      "name": "store_20_clean_file_risk_only_gemini",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 3,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.75,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.317,
+        "median_ms": 1.432,
+        "p95_ms": 1.993,
+        "max_ms": 2.255,
+        "mean_ms": 1.508
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 67.606,
+        "median_ms": 71.828,
+        "p95_ms": 75.191,
+        "max_ms": 75.191,
+        "mean_ms": 71.474
+      }
+    },
+    "store_20_clean_file_all_text": {
+      "name": "store_20_clean_file_all_text",
+      "subcommand": "pre-edit",
+      "mode": "all",
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 2248,
+      "context_chars": 2246,
+      "approx_tokens_chars_div_4": 561.5,
+      "stdout_approx_tokens_chars_div_4": 561.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.349,
+        "median_ms": 1.464,
+        "p95_ms": 2.108,
+        "max_ms": 2.226,
+        "mean_ms": 1.555
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.84,
+        "median_ms": 67.309,
+        "p95_ms": 71.715,
+        "max_ms": 71.715,
+        "mean_ms": 67.292
+      }
+    },
+    "store_20_clean_file_standalone_why_text": {
+      "name": "store_20_clean_file_standalone_why_text",
+      "subcommand": "why",
+      "mode": null,
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 2158,
+      "context_chars": 2158,
+      "approx_tokens_chars_div_4": 539.5,
+      "stdout_approx_tokens_chars_div_4": 539.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.243,
+        "median_ms": 1.299,
+        "p95_ms": 1.49,
+        "max_ms": 1.536,
+        "mean_ms": 1.314
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 40.508,
+        "median_ms": 41.671,
+        "p95_ms": 67.754,
+        "max_ms": 67.754,
+        "mean_ms": 46.574
+      }
+    },
+    "store_20_flagged_file_risk_only_text": {
+      "name": "store_20_flagged_file_risk_only_text",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/voice_controller.py",
+      "output_format": "text",
+      "stdout_bytes": 796,
+      "context_chars": 794,
+      "approx_tokens_chars_div_4": 198.5,
+      "stdout_approx_tokens_chars_div_4": 198.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.317,
+        "median_ms": 1.383,
+        "p95_ms": 1.578,
+        "max_ms": 1.641,
+        "mean_ms": 1.414
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 63.7,
+        "median_ms": 64.823,
+        "p95_ms": 67.857,
+        "max_ms": 67.857,
+        "mean_ms": 65.188
+      }
+    },
+    "store_20_flagged_file_risk_only_claude": {
+      "name": "store_20_flagged_file_risk_only_claude",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/voice_controller.py",
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 882,
+      "context_chars": 794,
+      "approx_tokens_chars_div_4": 198.5,
+      "stdout_approx_tokens_chars_div_4": 220.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.294,
+        "median_ms": 1.376,
+        "p95_ms": 1.582,
+        "max_ms": 1.652,
+        "mean_ms": 1.4
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 61.944,
+        "median_ms": 64.167,
+        "p95_ms": 67.555,
+        "max_ms": 67.555,
+        "mean_ms": 64.426
+      }
+    },
+    "store_20_flagged_file_risk_only_gemini": {
+      "name": "store_20_flagged_file_risk_only_gemini",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/voice_controller.py",
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 882,
+      "context_chars": 794,
+      "approx_tokens_chars_div_4": 198.5,
+      "stdout_approx_tokens_chars_div_4": 220.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.298,
+        "median_ms": 1.375,
+        "p95_ms": 1.618,
+        "max_ms": 1.69,
+        "mean_ms": 1.404
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 61.318,
+        "median_ms": 63.816,
+        "p95_ms": 70.567,
+        "max_ms": 70.567,
+        "mean_ms": 64.811
+      }
+    },
+    "store_20_flagged_file_all_text": {
+      "name": "store_20_flagged_file_all_text",
+      "subcommand": "pre-edit",
+      "mode": "all",
+      "file": "src/voice_controller.py",
+      "output_format": "text",
+      "stdout_bytes": 3894,
+      "context_chars": 3892,
+      "approx_tokens_chars_div_4": 973.0,
+      "stdout_approx_tokens_chars_div_4": 973.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.32,
+        "median_ms": 1.377,
+        "p95_ms": 1.553,
+        "max_ms": 1.643,
+        "mean_ms": 1.407
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 62.234,
+        "median_ms": 64.046,
+        "p95_ms": 66.624,
+        "max_ms": 66.624,
+        "mean_ms": 63.989
+      }
+    },
+    "store_20_flagged_file_standalone_why_text": {
+      "name": "store_20_flagged_file_standalone_why_text",
+      "subcommand": "why",
+      "mode": null,
+      "file": "src/voice_controller.py",
+      "output_format": "text",
+      "stdout_bytes": 3804,
+      "context_chars": 3804,
+      "approx_tokens_chars_div_4": 951.0,
+      "stdout_approx_tokens_chars_div_4": 951.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 1.26,
+        "median_ms": 1.363,
+        "p95_ms": 1.589,
+        "max_ms": 1.702,
+        "mean_ms": 1.41
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 38.271,
+        "median_ms": 39.971,
+        "p95_ms": 41.588,
+        "max_ms": 41.588,
+        "mean_ms": 40.188
+      }
+    },
+    "store_200_session_start_text": {
+      "name": "store_200_session_start_text",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "text",
+      "stdout_bytes": 1604,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 400.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.873,
+        "median_ms": 13.588,
+        "p95_ms": 16.475,
+        "max_ms": 16.939,
+        "mean_ms": 14.009
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 75.285,
+        "median_ms": 77.547,
+        "p95_ms": 80.899,
+        "max_ms": 80.899,
+        "mean_ms": 77.856
+      }
+    },
+    "store_200_session_start_claude": {
+      "name": "store_200_session_start_claude",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 1694,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 422.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.432,
+        "median_ms": 13.013,
+        "p95_ms": 14.989,
+        "max_ms": 18.928,
+        "mean_ms": 13.281
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 74.725,
+        "median_ms": 76.747,
+        "p95_ms": 86.874,
+        "max_ms": 86.874,
+        "mean_ms": 77.399
+      }
+    },
+    "store_200_session_start_codex": {
+      "name": "store_200_session_start_codex",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "codex-hook-json",
+      "stdout_bytes": 1694,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 422.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.431,
+        "median_ms": 12.86,
+        "p95_ms": 13.349,
+        "max_ms": 13.556,
+        "mean_ms": 12.879
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 73.912,
+        "median_ms": 78.213,
+        "p95_ms": 82.869,
+        "max_ms": 82.869,
+        "mean_ms": 78.34
+      }
+    },
+    "store_200_session_start_gemini": {
+      "name": "store_200_session_start_gemini",
+      "subcommand": "session-start",
+      "mode": null,
+      "file": null,
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 1693,
+      "context_chars": 1600,
+      "approx_tokens_chars_div_4": 400.0,
+      "stdout_approx_tokens_chars_div_4": 422.25,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.576,
+        "median_ms": 13.326,
+        "p95_ms": 13.803,
+        "max_ms": 14.405,
+        "mean_ms": 13.338
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 78.289,
+        "median_ms": 83.781,
+        "p95_ms": 116.981,
+        "max_ms": 116.981,
+        "mean_ms": 85.565
+      }
+    },
+    "store_200_clean_file_risk_only_text": {
+      "name": "store_200_clean_file_risk_only_text",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.424,
+        "median_ms": 13.233,
+        "p95_ms": 25.192,
+        "max_ms": 27.826,
+        "mean_ms": 14.65
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 83.523,
+        "median_ms": 86.572,
+        "p95_ms": 114.59,
+        "max_ms": 114.59,
+        "mean_ms": 91.214
+      }
+    },
+    "store_200_clean_file_risk_only_claude": {
+      "name": "store_200_clean_file_risk_only_claude",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 0,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.301,
+        "median_ms": 13.378,
+        "p95_ms": 25.038,
+        "max_ms": 28.779,
+        "mean_ms": 14.559
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 78.692,
+        "median_ms": 80.866,
+        "p95_ms": 84.907,
+        "max_ms": 84.907,
+        "mean_ms": 81.163
+      }
+    },
+    "store_200_clean_file_risk_only_gemini": {
+      "name": "store_200_clean_file_risk_only_gemini",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/clean_service.py",
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 3,
+      "context_chars": 0,
+      "approx_tokens_chars_div_4": 0.0,
+      "stdout_approx_tokens_chars_div_4": 0.75,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.43,
+        "median_ms": 13.074,
+        "p95_ms": 15.645,
+        "max_ms": 18.68,
+        "mean_ms": 13.368
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 77.42,
+        "median_ms": 82.664,
+        "p95_ms": 97.012,
+        "max_ms": 97.012,
+        "mean_ms": 83.824
+      }
+    },
+    "store_200_clean_file_all_text": {
+      "name": "store_200_clean_file_all_text",
+      "subcommand": "pre-edit",
+      "mode": "all",
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 3499,
+      "context_chars": 3497,
+      "approx_tokens_chars_div_4": 874.25,
+      "stdout_approx_tokens_chars_div_4": 874.25,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.537,
+        "median_ms": 13.203,
+        "p95_ms": 21.765,
+        "max_ms": 30.872,
+        "mean_ms": 14.435
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 76.588,
+        "median_ms": 80.227,
+        "p95_ms": 95.91,
+        "max_ms": 95.91,
+        "mean_ms": 81.797
+      }
+    },
+    "store_200_clean_file_standalone_why_text": {
+      "name": "store_200_clean_file_standalone_why_text",
+      "subcommand": "why",
+      "mode": null,
+      "file": "src/clean_service.py",
+      "output_format": "text",
+      "stdout_bytes": 3409,
+      "context_chars": 3409,
+      "approx_tokens_chars_div_4": 852.25,
+      "stdout_approx_tokens_chars_div_4": 852.25,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.583,
+        "median_ms": 13.085,
+        "p95_ms": 14.614,
+        "max_ms": 15.258,
+        "mean_ms": 13.232
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 52.136,
+        "median_ms": 54.188,
+        "p95_ms": 56.546,
+        "max_ms": 56.546,
+        "mean_ms": 54.129
+      }
+    },
+    "store_200_flagged_file_risk_only_text": {
+      "name": "store_200_flagged_file_risk_only_text",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/voice_controller.py",
+      "output_format": "text",
+      "stdout_bytes": 796,
+      "context_chars": 794,
+      "approx_tokens_chars_div_4": 198.5,
+      "stdout_approx_tokens_chars_div_4": 198.5,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.527,
+        "median_ms": 12.89,
+        "p95_ms": 14.09,
+        "max_ms": 18.972,
+        "mean_ms": 13.106
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 74.615,
+        "median_ms": 79.81,
+        "p95_ms": 90.116,
+        "max_ms": 90.116,
+        "mean_ms": 80.361
+      }
+    },
+    "store_200_flagged_file_risk_only_claude": {
+      "name": "store_200_flagged_file_risk_only_claude",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/voice_controller.py",
+      "output_format": "claude-hook-json",
+      "stdout_bytes": 882,
+      "context_chars": 794,
+      "approx_tokens_chars_div_4": 198.5,
+      "stdout_approx_tokens_chars_div_4": 220.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.748,
+        "median_ms": 13.189,
+        "p95_ms": 14.384,
+        "max_ms": 15.937,
+        "mean_ms": 13.29
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 74.73,
+        "median_ms": 80.476,
+        "p95_ms": 121.826,
+        "max_ms": 121.826,
+        "mean_ms": 84.395
+      }
+    },
+    "store_200_flagged_file_risk_only_gemini": {
+      "name": "store_200_flagged_file_risk_only_gemini",
+      "subcommand": "pre-edit",
+      "mode": "risk-only",
+      "file": "src/voice_controller.py",
+      "output_format": "gemini-hook-json",
+      "stdout_bytes": 882,
+      "context_chars": 794,
+      "approx_tokens_chars_div_4": 198.5,
+      "stdout_approx_tokens_chars_div_4": 220.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.025,
+        "median_ms": 12.588,
+        "p95_ms": 13.289,
+        "max_ms": 13.458,
+        "mean_ms": 12.61
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 74.648,
+        "median_ms": 75.472,
+        "p95_ms": 77.871,
+        "max_ms": 77.871,
+        "mean_ms": 75.714
+      }
+    },
+    "store_200_flagged_file_all_text": {
+      "name": "store_200_flagged_file_all_text",
+      "subcommand": "pre-edit",
+      "mode": "all",
+      "file": "src/voice_controller.py",
+      "output_format": "text",
+      "stdout_bytes": 3997,
+      "context_chars": 3995,
+      "approx_tokens_chars_div_4": 998.75,
+      "stdout_approx_tokens_chars_div_4": 998.75,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 12.097,
+        "median_ms": 12.662,
+        "p95_ms": 13.317,
+        "max_ms": 15.292,
+        "mean_ms": 12.76
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 74.175,
+        "median_ms": 75.861,
+        "p95_ms": 77.672,
+        "max_ms": 77.672,
+        "mean_ms": 75.6
+      }
+    },
+    "store_200_flagged_file_standalone_why_text": {
+      "name": "store_200_flagged_file_standalone_why_text",
+      "subcommand": "why",
+      "mode": null,
+      "file": "src/voice_controller.py",
+      "output_format": "text",
+      "stdout_bytes": 4428,
+      "context_chars": 4428,
+      "approx_tokens_chars_div_4": 1107.0,
+      "stdout_approx_tokens_chars_div_4": 1107.0,
+      "in_process_ms": {
+        "samples": 50,
+        "min_ms": 11.87,
+        "median_ms": 12.34,
+        "p95_ms": 13.085,
+        "max_ms": 14.693,
+        "mean_ms": 12.438
+      },
+      "subprocess_ms": {
+        "samples": 15,
+        "min_ms": 50.7,
+        "median_ms": 51.678,
+        "p95_ms": 59.547,
+        "max_ms": 59.547,
+        "mean_ms": 52.759
+      }
+    }
+  }
+}

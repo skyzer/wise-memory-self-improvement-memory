@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wisemem-pytest"
+version = "1.1.0"
+description = "Opt-in pytest plugin for Wise Memory — captures strict sim.eval_result.v2 snapshots with trusted activation and full phase aggregation."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+  {name = "Artur Schaback"},
+]
+keywords = ["pytest", "pytest-plugin", "wisemem", "wise-memory", "testing", "evals", "experiment-log"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+]
+dependencies = ["wisemem>=1.1.0", "pytest>=7.0"]
+
+[project.urls]
+Homepage = "https://github.com/skyzer/wise-memory-self-improvement-memory"
+Repository = "https://github.com/skyzer/wise-memory-self-improvement-memory"
+Issues = "https://github.com/skyzer/wise-memory-self-improvement-memory/issues"
+
+[project.entry-points.pytest11]
+wisemem = "wisemem_pytest.plugin"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

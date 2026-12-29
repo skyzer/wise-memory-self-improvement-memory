@@ -123,18 +123,47 @@ Notice how `wisemem scan` auto-detected `go-test` (`trades`, `account`) and `nod
 
 ---
 
+## Part 4 — Live Risk-Only Hook Latency & Byte-Overhead Benchmark
+
+- Runner script: [`benchmarks/benchmark_hooks.py`](../benchmarks/benchmark_hooks.py)
+- Saved results JSON: [`benchmarks/results/hooks_benchmark.json`](../benchmarks/results/hooks_benchmark.json)
+
+Measures actual wall-clock latency (`n = 50` in-process iterations + `n = 15` real CLI subprocess invocations with `--no-home-config` for hooks and `python3 -m wisemem.cli ... why --output text` for standalone `why`, CPython 3.15.3 on macOS arm64) and exact **stdout bytes** / **context characters** (measured separately from the heuristic `chars / 4` token approximation) across absent, 20-attempt, and 200-attempt stores, generated directly from `benchmarks/results/hooks_benchmark.json` (`--markdown-table`):
+
+| Scenario | Format / Mode | Exact Stdout Bytes | Context Chars | Reduction vs. Capped `pre-edit --mode all` | Reduction vs. Standalone `wisemem why` | In-Process Median (ms) | Subprocess Median (ms) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Absent store (`session-start`) | `text` | **0 B** | 0 | — | — | 0.015 ms | 66.716 ms |
+| Absent store (`session-start`) | `claude-hook-json` | **0 B** | 0 | — | — | 0.015 ms | 66.686 ms |
+| Absent store (`session-start`) | `codex-hook-json` | **0 B** | 0 | — | — | 0.014 ms | 69.921 ms |
+| Absent store (`session-start`) | `gemini-hook-json` | **3 B** (`{}\n`) | 0 | — | — | 0.014 ms | 63.947 ms |
+| Clean file, 20-attempt store (`pre-edit`) | `risk-only` (`text`; `3 B` Gemini) | **0 B** | 0 | **-100.00%** (vs. 2,248 B) | **-100.00%** (vs. 2,158 B) | 1.347 ms | 64.102 ms |
+| Clean file, 200-attempt store (`pre-edit`) | `risk-only` (`text`; `3 B` Gemini) | **0 B** | 0 | **-100.00%** (vs. 3,499 B) | **-100.00%** (vs. 3,409 B) | 13.233 ms | 86.572 ms |
+| Flagged file, 20-attempt store (`pre-edit`) | `risk-only` (`text`) | **796 B** | 794 | **-79.56%** (vs. 3,894 B) | **-79.07%** (vs. 3,804 B) | 1.383 ms | 64.823 ms |
+| Flagged file, 200-attempt store (`pre-edit`) | `risk-only` (`text`) | **796 B** | 794 | **-80.09%** (vs. 3,997 B) | **-82.02%** (vs. 4,428 B) | 12.890 ms | 79.810 ms |
+| Flagged file, 200-attempt store (`pre-edit --mode all`) | `all` (`text`, 4,000-char hook cap) | 3,997 B | 3,995 | baseline (capped hook) | — | 12.662 ms | 75.861 ms |
+| Flagged file, 200-attempt store (standalone `wisemem why`) | `text` (uncapped `format_why_text`) | 4,428 B | 4,428 | — | baseline (standalone `why`) | 12.340 ms | 51.678 ms |
+| 200-attempt store (`session-start`) | `text` (drift + traps + flagged index) | 1,604 B | 1,600 | — | — | 13.588 ms | 77.547 ms |
+
+*(Notes: `pre-edit --mode all` prepends the untrusted-data framing header and caps output at 4,000 characters — `3,997 B` / `3,995` context chars on the 200-attempt flagged file — whereas standalone `wisemem why --file ...` (`format_why_text(why(...))`) emits the uncapped full `why` output with no hook header: `4,428 B` / `4,428` context chars. UTF-8 em-dashes `—` encode to 3 bytes per 1 character, so exact stdout bytes slightly exceed context character counts where hook headers include `—` — e.g. `796 B` vs. `794` chars on flagged `pre-edit` and `1,604 B` vs. `1,600` chars on 200-attempt `session-start`. Gemini CLI JSON hooks require a valid JSON object even when silent, so empty `gemini-hook-json` responses emit exactly `3 B` `"{}\n"` with `0` context characters. Absent-store subprocess medians — `66.716 ms` `text`, `66.686 ms` `claude-hook-json`, `69.921 ms` `codex-hook-json`, `63.947 ms` `gemini-hook-json` — are dominated by Python interpreter and `wisemem_agent` CLI startup.)*
+
+---
+
 ## Reproduce It Yourself
 
 ```bash
 # 1. Day-1 read-only scan on any repository
 wisemem scan --repo . --max-commits 2000
 
-# 2. Controlled 70-trial Python fixture benchmark
+# 2. Live risk-only hook latency & byte-overhead benchmark
+PYTHONPATH=src python3 benchmarks/benchmark_hooks.py \
+  --out benchmarks/results/hooks_benchmark.json
+
+# 3. Controlled 70-trial Python fixture benchmark
 python3 benchmarks/run_live_bench.py \
   --model gpt-6.1-terra --effort low --trials 2 --workers 5 \
   --out benchmarks/results/my-70-trial-run.json
 
-# 3. Real public OSS reverted-PR benchmark (after cloning repos & venvs into <cache-dir>)
+# 4. Real public OSS reverted-PR benchmark (after cloning repos & venvs into <cache-dir>)
 python3 benchmarks/run_real_oss_bench.py \
   --cache-dir <cache-dir> --model gpt-6.1-terra --effort medium --trials 2 \
   --out benchmarks/results/my-real-oss-run.json
@@ -142,7 +171,7 @@ python3 benchmarks/run_real_oss_bench.py \
 
 ## Methodology & Honest Limitations
 
-- **Simulated prompt injection, not a live hook run:** `with_wisemem` / `with_wisemem_hook` injects the output of `wisemem_agent.hooks.pre_edit(...)` into the initial prompt rather than triggering a live Claude Code `PreToolUse` hook; real hook runtime/latency is not measured here.
+- **Simulated prompt injection in the 86 coding-agent trials; separate live hook timing in Part 4:** `with_wisemem` / `with_wisemem_hook` in Parts 1–2 injects the output of `wisemem_agent.hooks.pre_edit(...)` into the initial prompt rather than triggering a live editor hook during LLM execution; Part 4 (`benchmarks/benchmark_hooks.py`) separately measures live hook wall-clock latency and exact stdout bytes/context characters.
 - **Curated prior failure notes:** The `sim-log` entries in both live benchmarks include author-written `dropped_note` summaries describing the held-out regression (representing disciplined author notes in `wisemem measure --dropped --note ...`, derived directly from the real GitHub revert PRs/issues in Part 1). Lower-quality or omitted notes will provide less signal.
 - **Per-trial summary JSON, not raw event transcripts or Vitest payloads:** The saved JSON files store per-trial aggregate metrics (tokens, command counts, pass/fail outcomes, errors) rather than full Codex JSONL transcripts. In particular, `2026-12-10-real-oss-16-trials.json` was recorded using Vitest `--reporter=json` (`numTotalTests`, `numPassedTests`, `numFailedTests`, `success`, exit code `0`/`1`) without embedding the raw Vitest JSON files; `benchmarks/run_real_oss_bench.py` has since been hardened with stricter suite/test consistency checks (tested in `tests/test_v060.py`), runs OpenClaw trials inside isolated temporary copies so cached checkouts are never mutated, and persists compact `vitest_reports` summary counts on future runs.
 - **Small `n` and single model:** Tested on `gpt-6.1-terra` on `2026-12-10` (`n = 70` fixture trials at `effort=low`, `n = 16` real-OSS trials at `effort=medium`). Results on other models, higher reasoning budgets, or larger trial counts will vary.

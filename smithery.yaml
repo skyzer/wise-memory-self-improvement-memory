@@ -1,0 +1,40 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      store:
+        type: string
+        title: Store directory
+        description: Path to the Wise Memory experiment store directory.
+        default: "./sim-log"
+      readOnly:
+        type: boolean
+        title: Read-only mode
+        description: Disable write tools (wisemem_predict, wisemem_amend, wisemem_withdraw, wisemem_measure) at dispatch.
+        default: true
+      allowResultsDir:
+        type: string
+        title: Allowed results directory (opt-in)
+        description: Optional confined directory for path-based results/baseline reads (disabled by default).
+  commandFunction: |-
+    (config) => {
+      const args = ['--store', config.store || './sim-log'];
+      if (config.readOnly !== false) {
+        args.push('--read-only');
+      }
+      if (config.allowResultsDir) {
+        args.push('--allow-results-dir', config.allowResultsDir);
+      }
+      return {
+        command: 'wisemem-mcp',
+        args,
+        env: {
+          PYTHONUNBUFFERED: '1',
+        },
+      };
+    }
+  exampleConfig:
+    store: "./sim-log"
+    readOnly: true
