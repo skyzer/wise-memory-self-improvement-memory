@@ -1,9 +1,15 @@
-name: Publish to PyPI
+name: Publish to PyPI & MCP Registry
 
 on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      skip_pypi:
+        description: "Skip PyPI upload and publish only to Official MCP Registry (recovery if PyPI already succeeded)"
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -26,29 +32,52 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Verify release tag matches wisemem.__version__ and pyproject.toml
-        if: github.event_name == 'release'
+      - name: Verify version parity across package, server.json, README, and release tag
         env:
+          EVENT_NAME: ${{ github.event_name }}
           RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
           PYTHONPATH=src python - <<'PY'
+          import json
           import os
+          import re
           import tomllib
           from pathlib import Path
           import wisemem
 
-          tag = os.environ["RELEASE_TAG"]
-          expected_tag = f"v{wisemem.__version__}"
           pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
           pyproject_version = pyproject["project"]["version"]
-
           assert pyproject_version == wisemem.__version__, (
               f"pyproject.toml version ({pyproject_version!r}) != wisemem.__version__ ({wisemem.__version__!r})"
           )
-          assert tag == expected_tag, (
-              f"release tag ({tag!r}) does not match expected tag ({expected_tag!r})"
+
+          server = json.loads(Path("server.json").read_text(encoding="utf-8"))
+          assert server["version"] == wisemem.__version__, (
+              f"server.json version ({server['version']!r}) != wisemem.__version__ ({wisemem.__version__!r})"
           )
-          print(f"Verified release tag {tag} matches wisemem.__version__ == {wisemem.__version__}")
+          packages = server.get("packages") or []
+          assert len(packages) == 1 and packages[0].get("identifier") == "wisemem", (
+              f"unexpected server.json packages: {packages!r}"
+          )
+          assert packages[0].get("version") == wisemem.__version__, (
+              f"server.json package version ({packages[0].get('version')!r}) != wisemem.__version__ ({wisemem.__version__!r})"
+          )
+
+          readme = Path("README.md").read_text(encoding="utf-8")
+          marker_re = rf"(?:^|\s)mcp-name:\s*{re.escape(server['name'])}(?=$|\s)"
+          assert re.search(marker_re, readme), (
+              f"README.md missing exact MCP ownership marker for {server['name']!r}"
+          )
+
+          if os.environ.get("EVENT_NAME") == "release":
+              tag = os.environ["RELEASE_TAG"]
+              expected_tag = f"v{wisemem.__version__}"
+              assert tag == expected_tag, (
+                  f"release tag ({tag!r}) does not match expected tag ({expected_tag!r})"
+              )
+              print(f"Verified release tag {tag}, pyproject.toml, server.json, and README mcp-name for {wisemem.__version__}")
+          else:
+              print(f"Verified pyproject.toml, server.json, and README mcp-name for {wisemem.__version__}")
           PY
 
       - name: Run full core unittest suite
@@ -102,6 +131,7 @@ jobs:
   publish:
     name: Publish tested artifact to PyPI
     needs: build
+    if: github.event_name != 'workflow_dispatch' || inputs.skip_pypi != true
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -120,3 +150,46 @@ jobs:
         with:
           packages-dir: dist
           verify-metadata: true
+
+  publish-mcp:
+    name: Publish server.json to Official MCP Registry
+    needs: [build, publish]
+    if: >-
+      !cancelled() &&
+      needs.build.result == 'success' &&
+      (needs.publish.result == 'success' ||
+        (github.event_name == 'workflow_dispatch' && inputs.skip_pypi == true && needs.publish.result == 'skipped'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.63
+      MCP_PUBLISHER_SHA256: f941fe70294f400d98705b584c889d68172409eca22b392cc1e0a59eaf2ae043
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Download and SHA-256 verify mcp-publisher CLI
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/mcp-publisher_linux_amd64.tar.gz"
+          curl -fsSL \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz" \
+            -o "${archive}"
+          echo "${MCP_PUBLISHER_SHA256}  ${archive}" | sha256sum -c -
+          tar -xzf "${archive}" -C "$RUNNER_TEMP" mcp-publisher
+          chmod +x "$RUNNER_TEMP/mcp-publisher"
+          "$RUNNER_TEMP/mcp-publisher" --version
+
+      - name: Validate server.json against Official MCP Registry schema
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+
+      - name: Authenticate via GitHub OIDC and publish to Official MCP Registry
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish --skip-existing --retry-timeout 5m server.json

@@ -38,6 +38,30 @@ jobs:
       - name: Verify benchmark SVGs match saved JSON
         run: python scripts/generate_benchmark_svgs.py --check
 
+      - name: Verify version parity across pyproject.toml, server.json, and README
+        run: |
+          PYTHONPATH=src python - <<'PY'
+          import json
+          import re
+          import tomllib
+          from pathlib import Path
+          import wisemem
+
+          pyproject = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))
+          assert pyproject["project"]["version"] == wisemem.__version__
+          server = json.loads(Path("server.json").read_text(encoding="utf-8"))
+          assert server["version"] == wisemem.__version__
+          packages = server.get("packages") or []
+          assert len(packages) == 1 and packages[0].get("identifier") == "wisemem"
+          assert packages[0].get("version") == wisemem.__version__
+          readme = Path("README.md").read_text(encoding="utf-8")
+          marker_re = rf"(?:^|\s)mcp-name:\s*{re.escape(server['name'])}(?=$|\s)"
+          assert re.search(marker_re, readme), (
+              f"README.md missing exact MCP ownership marker for {server['name']!r}"
+          )
+          print(f"Verified version & MCP manifest parity for {wisemem.__version__}")
+          PY
+
       - name: Build wheel and sdist
         run: |
           python -m pip install --upgrade pip build twine

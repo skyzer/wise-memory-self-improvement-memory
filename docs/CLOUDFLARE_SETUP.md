@@ -62,14 +62,15 @@ Therefore, cross-domain redirects (`wisememory.ai` / `www.wisememory.ai` → `wi
 
 ### Zone `wisemem.ai` (optional: canonicalize `www.wisemem.ai` → `wisemem.ai`)
 
-If `www.wisemem.ai` is configured in DNS (proxied `AAAA` `100::` or `CNAME` to `wisemem.ai`):
+If `www.wisemem.ai` is configured in DNS (proxied `AAAA` `100::` or a Cloudflare Pages custom domain):
 
 1. **Rules → Overview → Redirect Rules → Create rule**:
    - **Rule name:** `Canonicalize www.wisemem.ai to apex`
    - **Custom filter expression:**
      ```text
-     (http.host eq "www.wisemem.ai")
+     (http.host eq "www.wisemem.ai" and not starts_with(http.request.uri.path, "/.well-known/acme-challenge/"))
      ```
+     *(Excluding `/.well-known/acme-challenge/` ensures Cloudflare Pages HTTP DCV certificate issuance and renewal for `www.wisemem.ai` are never intercepted by the 301 redirect.)*
    - **Type:** `Dynamic`
    - **Expression:**
      ```text
