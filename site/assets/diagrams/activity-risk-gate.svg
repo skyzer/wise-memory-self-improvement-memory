@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="580" viewBox="0 0 1080 580" role="img" aria-labelledby="title desc">
+  <title id="title">Wise Memory Activity Diagram — Zero-Noise Risk-Only Hook and Model-Switch Gate</title>
+  <desc id="desc">Four-swimlane UML activity diagram showing Coding Agent, wisemem-agent hook, isolated ./sim-log store, and Test Runner / CI Gate. Clean files emit 0 bytes; flagged files inject a compact 796-byte trap warning before edits; CI checks regressions against baseline to record kept or dropped attempts.</desc>
+  <defs>
+    <marker id="arr-ink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#161513"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#156B4E"/>
+    </marker>
+    <marker id="arr-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#A82D1A"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 1 1.5 L 8.5 5 L 1 8.5 z" fill="#8F4E0A"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1080" height="580" rx="8" fill="#FCFBF8" stroke="#D5CCBC" stroke-width="1.25"/>
+
+  <!-- Header bar -->
+  <rect x="0" y="0" width="1080" height="54" rx="8" fill="#F1ECE1"/>
+  <rect x="0" y="42" width="1080" height="12" fill="#F1ECE1"/>
+  <line x1="0" y1="54" x2="1080" y2="54" stroke="#D5CCBC" stroke-width="1"/>
+  <text x="24" y="25" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">FIG. 03 · UML ACTIVITY DIAGRAM</text>
+  <text x="24" y="43" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="16" font-weight="700">Zero-Noise Hook, Model-Switch Detection &amp; CI Regression Gate</text>
+
+  <!-- Legend -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="600">
+    <rect x="655" y="17" width="10" height="10" rx="2" fill="#E3F2EC" stroke="#156B4E"/>
+    <text x="671" y="26" fill="#156B4E">Silent / Kept (0 B)</text>
+    <rect x="800" y="17" width="10" height="10" rx="2" fill="#FAF0DE" stroke="#8F4E0A"/>
+    <text x="816" y="26" fill="#8F4E0A">Model Drift</text>
+    <rect x="910" y="17" width="10" height="10" rx="2" fill="#FAE8E5" stroke="#A82D1A"/>
+    <text x="926" y="26" fill="#A82D1A">Regression Trap</text>
+  </g>
+
+  <!-- 4 Swimlane Bands -->
+  <!-- Lane 1: Coding Agent (y: 54..180) -->
+  <rect x="1" y="55" width="142" height="125" fill="#F6F3EC"/>
+  <line x1="143" y1="54" x2="143" y2="546" stroke="#D5CCBC" stroke-width="1"/>
+  <text x="18" y="106" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">1. Coding Agent</text>
+  <text x="18" y="124" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">Claude / Codex</text>
+  <text x="18" y="138" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">Gemini / OpenClaw</text>
+  <line x1="0" y1="180" x2="1080" y2="180" stroke="#E4DDD0" stroke-width="1"/>
+
+  <!-- Lane 2: wisemem-agent Hook (y: 180..314) -->
+  <rect x="1" y="181" width="142" height="133" fill="#F6F3EC"/>
+  <text x="18" y="236" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">2. Hook Guard</text>
+  <text x="18" y="254" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">wisemem-agent</text>
+  <text x="18" y="268" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">session-start /</text>
+  <text x="18" y="282" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">pre-edit</text>
+  <line x1="0" y1="314" x2="1080" y2="314" stroke="#E4DDD0" stroke-width="1"/>
+
+  <!-- Lane 3: ./sim-log Ledger (y: 314..432) -->
+  <rect x="1" y="315" width="142" height="117" fill="#F6F3EC"/>
+  <text x="18" y="366" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">3. ./sim-log</text>
+  <text x="18" y="384" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">Isolated Store</text>
+  <text x="18" y="398" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">Never mutates</text>
+  <text x="18" y="412" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">MEMORY.md</text>
+  <line x1="0" y1="432" x2="1080" y2="432" stroke="#E4DDD0" stroke-width="1"/>
+
+  <!-- Lane 4: Test Runner & CI Gate (y: 432..546) -->
+  <rect x="1" y="433" width="142" height="113" fill="#F6F3EC"/>
+  <text x="18" y="482" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">4. Tests &amp; CI</text>
+  <text x="18" y="500" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">pytest / Vitest</text>
+  <text x="18" y="514" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">go test / check</text>
+  <line x1="0" y1="546" x2="1080" y2="546" stroke="#D5CCBC" stroke-width="1"/>
+
+  <!-- ====== NODES ====== -->
+
+  <!-- Start node in Lane 1 -->
+  <circle cx="176" cy="116" r="10" fill="#161513"/>
+  <text x="176" y="143" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">Start</text>
+
+  <!-- Action 1 (Lane 1): Open session / touch file -->
+  <rect x="210" y="88" width="142" height="56" rx="6" fill="#FFFFFF" stroke="#161513" stroke-width="1.35"/>
+  <text x="281" y="112" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12" font-weight="700">Open Session</text>
+  <text x="281" y="130" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">or select file</text>
+
+  <!-- Action 2 (Lane 2): Auto-detect harness & model -->
+  <rect x="210" y="218" width="142" height="58" rx="6" fill="#E6EEF6" stroke="#1F4E79" stroke-width="1.35"/>
+  <text x="281" y="242" text-anchor="middle" fill="#1F4E79" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Auto-Detect Model</text>
+  <text x="281" y="259" text-anchor="middle" fill="#3E3B35" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">&amp; read ./sim-log</text>
+
+  <!-- Decision Diamond 1 (Lane 2): Risk or Model Drift? -->
+  <polygon points="440,210 506,247 440,284 374,247" fill="#FAF0DE" stroke="#8F4E0A" stroke-width="1.5"/>
+  <text x="440" y="244" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11" font-weight="700">Flagged file or</text>
+  <text x="440" y="259" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11" font-weight="700">model drift?</text>
+
+  <!-- Branch NO -> Silent 0 bytes (Lane 1) -->
+  <rect x="380" y="88" width="128" height="56" rx="6" fill="#E3F2EC" stroke="#156B4E" stroke-width="1.4"/>
+  <text x="444" y="112" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="700">Emit 0 bytes</text>
+  <text x="444" y="130" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">({} Gemini JSON)</text>
+
+  <!-- Store read (Lane 3): Query prior traps + model versions -->
+  <rect x="372" y="346" width="152" height="56" rx="6" fill="#FFFFFF" stroke="#5D574C" stroke-width="1.25" stroke-dasharray="4 3"/>
+  <text x="448" y="369" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Index Lookup</text>
+  <text x="448" y="387" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">dropped + older-model</text>
+
+  <!-- Branch YES -> Surface targeted warning (Lane 2) -->
+  <rect x="556" y="216" width="166" height="62" rx="6" fill="#FAE8E5" stroke="#A82D1A" stroke-width="1.4"/>
+  <text x="639" y="239" text-anchor="middle" fill="#A82D1A" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Inject Risk Briefing</text>
+  <text x="639" y="255" text-anchor="middle" fill="#3E3B35" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">796 B (-82% vs why)</text>
+  <text x="639" y="269" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">exact trap + --note</text>
+
+  <!-- Action (Lane 1): Edit code avoiding known trap -->
+  <rect x="564" y="88" width="154" height="56" rx="6" fill="#FFFFFF" stroke="#161513" stroke-width="1.35"/>
+  <text x="641" y="112" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12" font-weight="700">Edit Source File</text>
+  <text x="641" y="130" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">constraints in context</text>
+
+  <!-- Action (Lane 4): Run baseline vs candidate tests + wisemem check -->
+  <rect x="556" y="458" width="174" height="62" rx="6" fill="#1B1A18" stroke="#161513" stroke-width="1.35"/>
+  <text x="643" y="482" text-anchor="middle" fill="#F3EFE6" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Run Suite &amp; CI Gate</text>
+  <text x="643" y="499" text-anchor="middle" fill="#A5E1C8" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">wisemem check</text>
+  <text x="643" y="512" text-anchor="middle" fill="#E8C68E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">--fail-on-regression</text>
+
+  <!-- Decision Diamond 2 (Lane 4): New Regression? -->
+  <polygon points="824,452 886,489 824,526 762,489" fill="#FAF0DE" stroke="#8F4E0A" stroke-width="1.5"/>
+  <text x="824" y="486" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11" font-weight="700">New test</text>
+  <text x="824" y="501" text-anchor="middle" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11" font-weight="700">regression?</text>
+
+  <!-- Outcome YES (Lane 3): Record dropped trap -->
+  <rect x="752" y="340" width="144" height="64" rx="6" fill="#FAE8E5" stroke="#A82D1A" stroke-width="1.45"/>
+  <text x="824" y="363" text-anchor="middle" fill="#A82D1A" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Record --dropped</text>
+  <text x="824" y="379" text-anchor="middle" fill="#3E3B35" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">exit 1 · store trap</text>
+  <text x="824" y="393" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">+ concise --note</text>
+
+  <!-- Outcome NO (Lane 3): Record kept proof -->
+  <rect x="920" y="340" width="140" height="64" rx="6" fill="#E3F2EC" stroke="#156B4E" stroke-width="1.45"/>
+  <text x="990" y="363" text-anchor="middle" fill="#156B4E" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Record --kept</text>
+  <text x="990" y="379" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5">exit 0 · SHA proofs</text>
+  <text x="990" y="393" text-anchor="middle" fill="#3E3B35" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">+ active model stamp</text>
+
+  <!-- End node (Lane 1) -->
+  <text x="990" y="95" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">Merge / Done</text>
+  <circle cx="990" cy="116" r="11" fill="none" stroke="#161513" stroke-width="2"/>
+  <circle cx="990" cy="116" r="6" fill="#156B4E"/>
+
+  <!-- ====== CONNECTORS ====== -->
+  <!-- Start -> Open Session -->
+  <line x1="186" y1="116" x2="208" y2="116" stroke="#161513" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+
+  <!-- Open Session -> Auto-Detect Model -->
+  <line x1="281" y1="144" x2="281" y2="216" stroke="#161513" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+
+  <!-- Auto-Detect Model -> Decision 1 -->
+  <line x1="352" y1="247" x2="372" y2="247" stroke="#161513" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+
+  <!-- Decision 1 <-> Index Lookup (dashed read) -->
+  <line x1="440" y1="284" x2="440" y2="344" stroke="#5D574C" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arr-ink)"/>
+
+  <!-- Decision 1 -> Emit 0 bytes (NO) -->
+  <line x1="440" y1="210" x2="440" y2="146" stroke="#156B4E" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <rect x="409" y="166" width="62" height="17" rx="3" fill="#FCFBF8"/>
+  <text x="440" y="178" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">NO · clean</text>
+
+  <!-- Emit 0 bytes -> Edit Source File -->
+  <line x1="508" y1="116" x2="562" y2="116" stroke="#156B4E" stroke-width="1.4" marker-end="url(#arr-green)"/>
+
+  <!-- Decision 1 -> Inject Risk Briefing (YES) -->
+  <line x1="506" y1="247" x2="554" y2="247" stroke="#A82D1A" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <rect x="510" y="229" width="40" height="15" rx="3" fill="#FCFBF8"/>
+  <text x="530" y="240" text-anchor="middle" fill="#A82D1A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">YES</text>
+
+  <!-- Inject Risk Briefing -> Edit Source File -->
+  <line x1="639" y1="216" x2="639" y2="146" stroke="#A82D1A" stroke-width="1.4" marker-end="url(#arr-red)"/>
+
+  <!-- Edit Source File -> Run Suite & CI Gate (routed cleanly right of briefing box into top of CI box) -->
+  <path d="M 718 116 L 736 116 L 736 443 L 643 443 L 643 456" fill="none" stroke="#161513" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+  <rect x="720" y="294" width="32" height="16" rx="3" fill="#FCFBF8"/>
+  <text x="736" y="306" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">test</text>
+
+  <!-- Run Suite -> Decision 2 -->
+  <line x1="730" y1="489" x2="760" y2="489" stroke="#161513" stroke-width="1.4" marker-end="url(#arr-ink)"/>
+
+  <!-- Decision 2 -> Record dropped (YES) -->
+  <line x1="824" y1="452" x2="824" y2="406" stroke="#A82D1A" stroke-width="1.5" marker-end="url(#arr-red)"/>
+  <rect x="795" y="421" width="58" height="15" rx="3" fill="#FCFBF8"/>
+  <text x="824" y="432" text-anchor="middle" fill="#A82D1A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">YES · fail</text>
+
+  <!-- Record dropped feeds back into next session Index Lookup -->
+  <path d="M 752 372 L 526 372" fill="none" stroke="#A82D1A" stroke-width="1.35" stroke-dasharray="5 3" marker-end="url(#arr-red)"/>
+  <rect x="572" y="362" width="142" height="18" rx="3" fill="#FCFBF8"/>
+  <text x="643" y="375" text-anchor="middle" fill="#A82D1A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="600">warns on future retries</text>
+
+  <!-- Decision 2 -> Record kept (NO) -->
+  <path d="M 886 489 L 990 489 L 990 406" fill="none" stroke="#156B4E" stroke-width="1.5" marker-end="url(#arr-green)"/>
+  <rect x="910" y="479" width="60" height="16" rx="3" fill="#FCFBF8"/>
+  <text x="940" y="491" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">NO · pass</text>
+
+  <!-- Record kept -> End node -->
+  <line x1="990" y1="340" x2="990" y2="130" stroke="#156B4E" stroke-width="1.4" marker-end="url(#arr-green)"/>
+  <rect x="942" y="220" width="96" height="30" rx="4" fill="#FCFBF8" stroke="#E4DDD0"/>
+  <text x="990" y="233" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">verified under</text>
+  <text x="990" y="245" text-anchor="middle" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">active model</text>
+
+  <!-- Footer footnote -->
+  <text x="24" y="567" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10">Strict isolation: core wisemem writes strictly inside ./sim-log · Clean hook overhead: 0 B text (3 B {} Gemini) · Flagged: 796 B (-82.02% vs standalone why)</text>
+</svg>

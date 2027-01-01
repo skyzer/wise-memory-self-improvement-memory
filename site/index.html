@@ -10,6 +10,7 @@
   <meta property="og:description" content="Stop coding agents from repeating failed fixes and clean up stale model workarounds with test-measured evidence.">
   <meta property="og:url" content="https://wisemem.ai/">
   <meta property="og:type" content="website">
+  <meta property="og:image" content="https://wisemem.ai/assets/illustrations/hero-workbench.webp">
   <!-- Self-hosted Cloud API: add your API origin here (comma-separated) and in site/_headers connect-src; add your frontend site origin in backend GRADER_ALLOWED_ORIGINS -->
   <meta name="wisemem-api-origins" content="https://api.wisemem.ai">
   <link rel="stylesheet" href="styles.css">
@@ -91,14 +92,15 @@
       <a class="brand" href="index.html">
         <span class="brand-mark">wm</span>
         <span>Wise Memory</span>
+        <span class="brand-version">v1.1.0</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
+        <a href="#workflow">Workflow</a>
         <a href="#benchmarks">Benchmarks</a>
         <a href="#coexistence">Coexistence</a>
         <a href="#grader">Repo Grader</a>
         <a href="#workbench">Workbench</a>
         <a href="docs/faq.html">FAQ</a>
-        <a href="docs/prune.html">Prune</a>
         <a href="docs/cloud.html">Cloud</a>
         <a class="nav-cta" href="https://github.com/skyzer/wise-memory-self-improvement-memory">GitHub</a>
       </nav>
@@ -106,93 +108,269 @@
   </header>
 
   <main>
+    <!-- ================= HERO ================= -->
     <section class="hero">
       <div class="container">
-        <div class="eyebrow">MIT · Python 3.11+ · Zero-dep core CLI · arXiv:2611.18856</div>
+        <div class="eyebrow">
+          <span class="eyebrow-dot" aria-hidden="true"></span>
+          <span>MIT · Python 3.11+ · 0 Dependencies · PyPI &amp; Official MCP Registry · arXiv:2611.18856</span>
+        </div>
+
         <div class="hero-grid">
           <div>
-            <h1>The experiment log for coding agents.</h1>
+            <h1>The experiment log that stops coding agents from <em>repeating dead ends</em>.</h1>
             <p class="hero-sub">
-              Before running tests, record what your change should fix. After the run, Wise Memory computes what was
-              <strong>fixed, missed, and regressed</strong> against a baseline and keeps dropped attempts in <code>./sim-log</code>—so
-              Claude Code, Codex, Gemini CLI, and teammates stop repeating dead ends or carrying stale model workarounds.
+              Memory layers remember chats. Test runners report what is green right now. Wise Memory records what an edit
+              was predicted to fix, what <strong>actually passed or regressed</strong> against a baseline, and why each attempt
+              was kept or dropped inside <code>./sim-log</code>—so switching between Claude Code, Codex, Gemini CLI, and
+              OpenClaw never loses hard-won lessons or leaves stale workarounds behind.
             </p>
             <div class="hero-actions">
-              <a class="btn btn-primary" href="#grader">Try Repo Grader</a>
+              <a class="btn btn-primary" href="#grader">Grade Any Public Repo</a>
               <a class="btn" href="docs/benchmark.html">Read 86-Trial Benchmark</a>
-              <a class="btn" href="docs/cloud.html">Team Sync &amp; Cloud</a>
+            </div>
+
+            <div class="hero-install" aria-label="Quickstart install commands">
+              <div class="cmd-row">
+                <div class="cmd-meta">
+                  <span class="cmd-label">Install zero-dependency core from PyPI</span>
+                  <span class="cmd-text"><span class="cmd-prompt">$</span>pip install wisemem</span>
+                </div>
+                <button type="button" class="btn-copy" data-copy="pip install wisemem">Copy</button>
+              </div>
+              <div class="cmd-row">
+                <div class="cmd-meta">
+                  <span class="cmd-label">Day-1 read-only git hotspot &amp; runner scan (writes nothing)</span>
+                  <span class="cmd-text"><span class="cmd-prompt">$</span>uvx wisemem scan</span>
+                </div>
+                <button type="button" class="btn-copy" data-copy="uvx wisemem scan">Copy</button>
+              </div>
             </div>
           </div>
 
-          <div class="cmd-stack" aria-label="Quickstart install commands">
-            <div class="cmd-row">
-              <div class="cmd-meta">
-                <span class="cmd-label">1. Install core zero-dependency package</span>
-                <span class="cmd-text"><span class="cmd-prompt">$</span>pip install wisemem</span>
-              </div>
-              <button type="button" class="btn-copy" data-copy="pip install wisemem">Copy</button>
-            </div>
-            <div class="cmd-row">
-              <div class="cmd-meta">
-                <span class="cmd-label">2. Day-1 read-only git hotspot &amp; runner scan</span>
-                <span class="cmd-text"><span class="cmd-prompt">$</span>uvx wisemem scan</span>
-              </div>
-              <button type="button" class="btn-copy" data-copy="uvx wisemem scan">Copy</button>
-            </div>
-            <div class="cmd-row">
-              <div class="cmd-meta">
-                <span class="cmd-label">3. Audit bloated CLAUDE.md / AGENTS.md workarounds</span>
-                <span class="cmd-text"><span class="cmd-prompt">$</span>wisemem-agent prune</span>
-              </div>
-              <button type="button" class="btn-copy" data-copy="wisemem-agent prune">Copy</button>
-            </div>
-            <div class="cmd-row">
-              <div class="cmd-meta">
-                <span class="cmd-label">4. Wire zero-noise hooks for detected coding agents</span>
-                <span class="cmd-text"><span class="cmd-prompt">$</span>wisemem-agent init --apply</span>
-              </div>
-              <button type="button" class="btn-copy" data-copy="wisemem-agent init --apply">Copy</button>
-            </div>
-          </div>
+          <figure class="figure-plate">
+            <img
+              class="figure-img"
+              src="assets/illustrations/hero-workbench.webp"
+              width="1600"
+              height="1200"
+              alt="Technical architectural illustration of three model prisms feeding a blueprint tape through a mechanical caliper gate past pinned rejected red gears into an indexed experiment archive box"
+              loading="eager"
+            >
+            <figcaption class="figure-caption">
+              <span class="figure-num">FIG. 01 · EXPERIMENT LEDGER</span>
+              <span>Cross-model handoff across a test-measured caliper gate: rejected edits pinned, verified proofs filed in <code>./sim-log</code>.</span>
+            </figcaption>
+          </figure>
         </div>
 
-        <div class="demo-frame" aria-label="30-second terminal walkthrough">
-          <div class="demo-caption">30-second terminal walkthrough — scan, record dropped regression, switch model, 0-byte clean hook vs instant risk alert &amp; upgrade-plan</div>
-          <img class="demo-gif" src="assets/demo.gif" alt="Terminal recording of wisemem scan, dropped regression capture, model switch detection, zero-byte clean pre-edit check, and upgrade-plan" loading="lazy">
-        </div>
-
-        <div class="kpi-grid" aria-label="Verified empirical highlights">
-          <div class="kpi-card">
+        <!-- Editorial Ruled Telemetry Strip -->
+        <div class="ledger-strip" aria-label="Verified empirical highlights">
+          <div class="ledger-cell">
+            <div class="ledger-kicker">Track 3 · Held-Out CI</div>
             <div class="kpi-num emerald">+60pp</div>
-            <div class="kpi-label">Held-out CI pass rate on proprietary rules (40% &rarr; 100%, Track 3: 20 trials, n=10/arm)</div>
+            <div class="kpi-label">Pass rate on proprietary rules (40% &rarr; 100%, n=10/arm); tracked regressions cut 60% &rarr; 0%.</div>
           </div>
-          <div class="kpi-card">
+          <div class="ledger-cell">
+            <div class="ledger-kicker">OpenClaw #213381</div>
             <div class="kpi-num emerald">-24.2%</div>
-            <div class="kpi-label">Total tokens &amp; -44.4% shell calls on real <code>openclaw/openclaw#213381</code> completed runs</div>
+            <div class="kpi-label">Completed-run tokens &amp; -44.4% shell calls (18 &rarr; 10); target pass 50% &rarr; 100%, 0% timeouts.</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-num emerald">0 bytes</div>
-            <div class="kpi-label">Clean risk-only hook output (<code>{}</code> on Gemini JSON hooks) when no risk applies</div>
+          <div class="ledger-cell">
+            <div class="ledger-kicker">Clean-File Hook Cost</div>
+            <div class="kpi-num">0 bytes</div>
+            <div class="kpi-label">Silent text hooks when no risk applies (3 B <code>{}</code> on Gemini JSON); 796 B when flagged.</div>
           </div>
-          <div class="kpi-card">
+          <div class="ledger-cell">
+            <div class="ledger-kicker">Audited Scope</div>
             <div class="kpi-num amber">86 trials</div>
-            <div class="kpi-label">Isolated <code>codex exec</code> runs (70 controlled + 16 real OSS replays) + 10 real repo scans</div>
+            <div class="kpi-label">Isolated <code>codex exec</code> runs (70 trials across 10 fixtures + 16 real OSS replays) &amp; 10 repo scans.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="benchmarks" class="section">
+    <!-- ================= PROBLEM CONTRAST + TERMINAL DEMO ================= -->
+    <section id="problem" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <h2>Empirical results — including what hurt</h2>
+          <div class="section-kicker">01 · Why Model Switching Breaks Agent Memory</div>
+          <h2>Chat memory remembers what was said. It forgets why a patch was thrown away.</h2>
           <p>
-            Measured across <strong>86 isolated <code>codex exec</code> runs</strong> (<code>gpt-6.1-terra</code>): 16 replays on 4 public OSS repos
-            (&gt;547k combined stars: OpenClaw, FastAPI, Pydantic, HTTPX) + 70 controlled Python fixture trials, plus read-only
-            <code>wisemem scan</code> across 10 real repositories. Every number below comes verbatim from
-            <a href="docs/benchmark.html"><code>docs/BENCHMARK.md</code></a>.
+            Every time a coding agent abandons a broken attempt—or you switch from Claude to Codex to Gemini—the dropped
+            diff vanishes from git history. Next week, another session confidently writes the exact same regression again,
+            while old model workarounds pile up forever in <code>CLAUDE.md</code> and <code>AGENTS.md</code>.
           </p>
         </div>
+
+        <figure class="figure-plate">
+          <img
+            class="figure-img"
+            src="assets/illustrations/model-switch-contrast.webp"
+            width="1600"
+            height="900"
+            alt="Split architectural diptych: on the left, a mechanical arm repeatedly drops the same cracked red gear into a clockwork engine overflowing a wastebasket; on the right, a brass interlock pin blocks the cracked gear while an indexed card guides a green calibrated gear into place"
+            loading="lazy"
+          >
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 02 · BLIND RETRY VS. TEST-MEASURED INTERLOCK</span>
+            <span>Left: unrecorded discards repeat across sessions &amp; model swaps. Right: flagged files trigger a targeted stop-pin before edit.</span>
+          </figcaption>
+        </figure>
+
+        <div class="contrast-notes">
+          <div class="contrast-col contrast-col-bad">
+            <h3>Without Wise Memory</h3>
+            <p>
+              Dropped attempts disappear when a branch is reset. Agents burn shell calls and tokens rediscovering hidden
+              business rules—or break held-out CI tests <strong>60% of the time</strong> on proprietary constraints.
+            </p>
+          </div>
+          <div class="contrast-col contrast-col-good">
+            <h3>With Wise Memory (<code>./sim-log</code>)</h3>
+            <p>
+              Failed attempts stay indexed by file, case ID, and model stamp. Clean files see <strong>0 bytes</strong> of
+              hook noise; flagged files surface a <strong>796-byte</strong> trap briefing right before the agent edits.
+            </p>
+          </div>
+        </div>
+
+        <div class="demo-frame" aria-label="30-second terminal walkthrough">
+          <div class="demo-caption">
+            <span>LIVE RECORDING · 30-SECOND WALKTHROUGH</span>
+            <span>scan &rarr; record dropped regression &rarr; switch model &rarr; 0 B clean hook vs. flagged trap &amp; upgrade-plan</span>
+          </div>
+          <img class="demo-gif" src="assets/demo.gif" alt="Terminal recording of wisemem scan, dropped regression capture, model switch detection, zero-byte clean pre-edit check, and upgrade-plan" loading="lazy">
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WORKFLOW & UML ACTIVITY DIAGRAMS ================= -->
+    <section id="workflow" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">02 · Architecture &amp; Activity Diagrams</div>
+          <h2>Zero bytes when clean. Surgical warning when a file is flagged.</h2>
+          <p>
+            Our benchmark proved that forcing agents to run manual lookup commands when tests are already local adds
+            <strong>+23.0% tokens</strong> and <strong>+80.0% shell calls</strong>. Wise Memory flips the control flow:
+            hooks stay completely silent unless a touched file has a recorded trap, audit flag, or unverified model switch.
+          </p>
+        </div>
+
+        <figure class="figure-plate figure-plate-clean">
+          <div class="diagram-scroll">
+            <img
+              class="figure-img"
+              src="assets/diagrams/activity-risk-gate.svg"
+              width="1080"
+              height="580"
+              alt="Four-swimlane UML activity diagram showing Coding Agent, wisemem-agent Hook Guard, isolated ./sim-log store, and Tests and CI Gate, with a 0-byte clean path and a 796-byte flagged trap path feeding into wisemem check --fail-on-regression"
+              loading="lazy"
+            >
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 03 · RISK-ONLY HOOK &amp; CI GATE</span>
+            <span>Scroll horizontally on narrow screens · <a class="diagram-link" href="assets/diagrams/activity-risk-gate.svg">Open full SVG</a></span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-plate figure-plate-clean diagram-plate" id="quickstart">
+          <div class="diagram-scroll">
+            <img
+              class="figure-img"
+              src="assets/diagrams/activity-lifecycle.svg"
+              width="1080"
+              height="400"
+              alt="Five-stage experiment and model-upgrade lifecycle diagram from Predict, Run Suite, Measure and Diff, Stamp and File, to Evolve and Prune, highlighting the hard invariant separating human triage from test-measured reverification"
+              loading="lazy"
+            >
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 04 · LIFECYCLE &amp; SAFE PRUNING</span>
+            <span>Scroll horizontally on narrow screens · <a class="diagram-link" href="assets/diagrams/activity-lifecycle.svg">Open full SVG</a></span>
+          </figcaption>
+        </figure>
+
+        <div class="cmd-grid-2" aria-label="Four-command lifecycle">
+          <div class="cmd-row">
+            <div class="cmd-meta">
+              <span class="cmd-label">1. Install core zero-dep package (PyPI)</span>
+              <span class="cmd-text"><span class="cmd-prompt">$</span>pip install wisemem</span>
+            </div>
+            <button type="button" class="btn-copy" data-copy="pip install wisemem">Copy</button>
+          </div>
+          <div class="cmd-row">
+            <div class="cmd-meta">
+              <span class="cmd-label">2. Day-1 read-only hotspot &amp; runner scan</span>
+              <span class="cmd-text"><span class="cmd-prompt">$</span>uvx wisemem scan</span>
+            </div>
+            <button type="button" class="btn-copy" data-copy="uvx wisemem scan">Copy</button>
+          </div>
+          <div class="cmd-row">
+            <div class="cmd-meta">
+              <span class="cmd-label">3. Audit stale CLAUDE.md / AGENTS.md rules</span>
+              <span class="cmd-text"><span class="cmd-prompt">$</span>wisemem-agent prune</span>
+            </div>
+            <button type="button" class="btn-copy" data-copy="wisemem-agent prune">Copy</button>
+          </div>
+          <div class="cmd-row">
+            <div class="cmd-meta">
+              <span class="cmd-label">4. Wire zero-noise hooks for 15+ coding agents</span>
+              <span class="cmd-text"><span class="cmd-prompt">$</span>wisemem-agent init --apply</span>
+            </div>
+            <button type="button" class="btn-copy" data-copy="wisemem-agent init --apply">Copy</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EMPIRICAL BENCHMARKS ================= -->
+    <section id="benchmarks" class="section section-tinted">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">03 · Empirical Data (Unedited)</div>
+          <h2>Measured across 86 live trials — including what hurt.</h2>
+          <p>
+            Every figure below comes verbatim from <a href="docs/benchmark.html"><code>docs/BENCHMARK.md</code></a> and
+            saved JSON artifacts in <code>benchmarks/results/</code>: 16 real OSS reverted-PR replays (&gt;547k combined
+            stars: OpenClaw, FastAPI, Pydantic, HTTPX), 70 controlled Python fixture trials, and live hook byte/latency profiling.
+          </p>
+        </div>
+
+        <figure class="figure-plate figure-plate-clean">
+          <div class="diagram-scroll">
+            <img
+              class="figure-img"
+              src="assets/diagrams/benchmark-comparison.svg"
+              width="1080"
+              height="464"
+              alt="Three-panel benchmark graphic comparing Track 3 held-out CI pass rates (40% to 100%), OpenClaw PR #213381 token and shell call reductions (-24.2% tokens, -44.4% shell calls), and Track 1 what-hurt comparison where manual wisemem why added +23.0% tokens vs initial-prompt pre-edit briefing cutting -9.5% tokens"
+              loading="lazy"
+            >
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 05 · 86-TRIAL EMPIRICAL COMPARISON</span>
+            <span>Parts 1&ndash;2 injected <code>pre_edit</code> briefing into the initial prompt · <a class="diagram-link" href="assets/diagrams/benchmark-comparison.svg">Open full SVG</a></span>
+          </figcaption>
+        </figure>
+
+        <figure class="figure-plate figure-plate-clean diagram-plate">
+          <div class="diagram-scroll">
+            <img
+              class="figure-img"
+              src="assets/benchmark-light.svg"
+              width="860"
+              height="398"
+              alt="Risk-only hook stdout byte overhead on a 200-attempt store: 0 B on clean files (-100.00%) and 796 B on flagged files (-80.09% vs capped all-mode, -82.02% vs standalone wisemem why)"
+              loading="lazy"
+            >
+          </div>
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 05B · LIVE HOOK BYTE OVERHEAD</span>
+            <span>Measured separately in <code>benchmarks/benchmark_hooks.py</code> · <a class="diagram-link" href="assets/benchmark-light.svg">Open full SVG</a></span>
+          </figcaption>
+        </figure>
 
         <div class="split-grid">
           <article class="panel panel-worked">
@@ -224,7 +402,7 @@
           </article>
 
           <article class="panel panel-hurt">
-            <h3><span class="badge badge-amber">What hurt or didn't help</span></h3>
+            <h3><span class="badge badge-rose">What hurt or didn't help</span></h3>
             <ul>
               <li>
                 <strong>Forcing manual <code>wisemem why</code> shell lookups when tests are already local (Track 1):</strong>
@@ -243,10 +421,10 @@
                 — proving prompt hints help, but cannot replace deterministic CI gating (<code>wisemem check &lt;attempt&gt; --fail-on-regression</code>).
               </li>
               <li>
-                <strong>Honest benchmark scope:</strong> The 86 coding-agent trials injected <code>pre_edit</code> output with curated
-                failure notes into the initial prompt on one model (<code>gpt-6.1-terra</code>); live risk-only hook latency and byte
-                overhead are benchmarked separately in <code>benchmarks/benchmark_hooks.py</code>. See full methodology in
-                <a href="docs/benchmark.html">Benchmarks</a>.
+                <strong>Honest benchmark scope:</strong> Across the 86 coding-agent trials (38 briefed trials, 38 controls, and 10 manual lookups),
+                the 38 briefed trials injected <code>pre_edit</code> output with curated failure notes into the initial prompt on one model
+                (<code>gpt-6.1-terra</code>); live risk-only hook latency and byte overhead are benchmarked separately in
+                <code>benchmarks/benchmark_hooks.py</code>. See full methodology in <a href="docs/benchmark.html">Benchmarks</a>.
               </li>
             </ul>
           </article>
@@ -254,16 +432,33 @@
       </div>
     </section>
 
+    <!-- ================= COEXISTENCE ARCHITECTURE ================= -->
     <section id="coexistence" class="section">
       <div class="container">
         <div class="section-head">
+          <div class="section-kicker">04 · Strict Coexistence</div>
           <h2>Sits beside every memory stack. Replaces none of them.</h2>
           <p>
-            Memory layers recall <em>what happened</em> (user facts, preferences, graphs, session notes). Test runners report
-            <em>what passed right now</em>. Wise Memory owns its separate <code>./sim-log</code> store to answer
-            <em>what was tried, what fixed or regressed vs. predicted, and why it was kept or dropped</em>.
+            Keep your agent&rsquo;s semantic, episodic, or knowledge-graph memory completely untouched. Core <code>wisemem</code>
+            writes strictly inside <code>./sim-log</code>—adding the missing test-measured engineering ledger alongside your
+            existing tools and MCP servers.
           </p>
         </div>
+
+        <figure class="figure-plate">
+          <img
+            class="figure-img"
+            src="assets/illustrations/coexistence-desk.webp"
+            width="1600"
+            height="900"
+            alt="Isometric architectural illustration of a researcher's workbench with untouched cloth-bound memory notebooks and a cobalt knowledge-graph pinboard on the left, cleanly separated from a metal-bound laboratory experiment ledger case with caliper and stamped specimen cards on the right"
+            loading="lazy"
+          >
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 06 · STRICT STORE ISOLATION</span>
+            <span>Left: existing memory stacks (<code>MEMORY.md</code>, Mem0, Honcho, Zep, Letta) stay untouched. Right: isolated <code>./sim-log</code> experiment ledger.</span>
+          </figcaption>
+        </figure>
 
         <div class="table-wrap">
           <table>
@@ -336,14 +531,16 @@
       </div>
     </section>
 
-    <section id="grader" class="section">
+    <!-- ================= LIVE REPO GRADER INSTRUMENT ================= -->
+    <section id="grader" class="section section-tinted">
       <div class="container">
         <div class="section-head">
+          <div class="section-kicker">05 · Live Edge Instrument</div>
           <h2>Public Repo Grader &amp; Day-1 Scanner</h2>
           <p>
             Inspect revert history, repeat-fix hotspots, model/prompt churn, and detected test runners on any public GitHub
-            repository. Works offline with verified benchmark snapshots and 1-line <code>uvx wisemem scan</code> commands, or connects
-            to a Wise Memory Cloud endpoint (<code>POST /api/scan</code>) when configured.
+            repository via <code>https://api.wisemem.ai</code>, generate a live README SVG badge, or preview verified benchmark
+            snapshots (up to 2,000 commits) offline.
           </p>
         </div>
 
@@ -359,11 +556,11 @@
               autocomplete="off"
               spellcheck="false"
             >
-            <button type="submit" class="btn btn-primary">Inspect Repo</button>
+            <button type="submit" class="btn btn-primary">Inspect Repo Live</button>
           </form>
 
           <div class="api-config-row">
-            <label for="grader-api-input">Optional Cloud API URL:</label>
+            <label for="grader-api-input">Cloud API URL:</label>
             <input
               id="grader-api-input"
               class="text-input api-config-input"
@@ -374,11 +571,8 @@
               spellcheck="false"
             >
             <span class="disclaimer">
-              Allows API origins listed in <code>&lt;meta name="wisemem-api-origins"&gt;</code> (default:
-              <code>https://api.wisemem.ai</code>) or same-origin. For self-hosted Cloud on another origin:
-              add your <strong>API origin</strong> to (1) CSP <code>connect-src</code> in <code>site/_headers</code> and
-              (2) <code>&lt;meta name="wisemem-api-origins"&gt;</code> in <code>site/index.html</code>, and add your
-              <strong>frontend site origin</strong> to (3) <code>GRADER_ALLOWED_ORIGINS</code> on the <code>wisemem-saas</code> backend.
+              Allows origins in <code>&lt;meta name="wisemem-api-origins"&gt;</code> (default <code>https://api.wisemem.ai</code>) or same-origin.
+              For self-hosted Cloud, update <code>connect-src</code> in <code>site/_headers</code>, <code>wisemem-api-origins</code>, and backend <code>GRADER_ALLOWED_ORIGINS</code>.
             </span>
           </div>
 
@@ -395,15 +589,16 @@
       </div>
     </section>
 
+    <!-- ================= MODEL-UPGRADE WORKBENCH ================= -->
     <section id="workbench" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Interactive Model-Upgrade Workbench Preview</h2>
+          <div class="section-kicker">06 · Model-Upgrade Workbench</div>
+          <h2>Separate human triage from test-measured proof.</h2>
           <p>
-            When you upgrade models, Wise Memory flags kept workarounds recorded under older models that have not yet been
-            re-verified by a strictly newer clean kept run. <strong>Human review status</strong> (<code>pending_review</code>,
-            <code>acknowledged</code>, <code>archived</code>) is strictly separated from <strong>test-measured <code>reverified</code></strong>—clicking
-            acknowledge never fakes test verification.
+            When you upgrade models, Wise Memory flags kept workarounds recorded under earlier models that still need a
+            strictly newer clean test run. <strong>Human review status</strong> (<code>pending_review</code>,
+            <code>acknowledged</code>, <code>archived</code>) never fakes <strong>test-measured <code>reverified</code></strong>.
           </p>
         </div>
 
@@ -430,29 +625,47 @@
       </div>
     </section>
 
-    <section id="pricing" class="section">
+    <!-- ================= CI GATE + OPEN-CORE & CLOUD ================= -->
+    <section id="pricing" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <h2>Open-Core CLI &amp; Wise Memory Cloud</h2>
+          <div class="section-kicker">07 · Deterministic CI &amp; Open-Core Stack</div>
+          <h2>Prompt hints help. Deterministic CI gates hold the line.</h2>
           <p>
-            Core <code>wisemem</code>, coding-agent hooks, local stdio MCP, converters, and self-hosted <code>wisemem-server</code>
-            remain MIT-licensed and zero-dependency forever. Managed Cloud adds multi-tenant team sync, GitHub App checks, and hosted workbench triage.
+            Core <code>wisemem</code>, coding-agent hooks, local stdio MCP (<code>io.github.skyzer/wisemem</code>),
+            converters, and self-hosted <code>wisemem-server</code> remain MIT-licensed and zero-dependency forever.
+            Cloud adds multi-tenant team sync, GitHub App checks, and hosted workbench triage.
           </p>
         </div>
+
+        <figure class="figure-plate">
+          <img
+            class="figure-img"
+            src="assets/illustrations/ci-gate-press.webp"
+            width="1600"
+            height="900"
+            alt="Swiss technical illustration of a precision brass inspection conveyor halting one red notched card at a mechanical stop-latch while green cards pass cleanly, alongside brass drafting shears trimming faded ochre tabs off a clean engineering sheet"
+            loading="lazy"
+          >
+          <figcaption class="figure-caption">
+            <span class="figure-num">FIG. 07 · REGRESSION LATCH &amp; EVIDENCE-BACKED PRUNING</span>
+            <span><code>wisemem check --fail-on-regression</code> halts new regressions at merge; <code>wisemem-agent prune</code> trims proven-obsolete rules.</span>
+          </figcaption>
+        </figure>
 
         <div class="tier-grid">
           <article class="tier-card">
             <span class="badge badge-emerald">Open Source (MIT)</span>
             <h3>Local &amp; Self-Hosted</h3>
-            <div class="tier-price">$0</div>
+            <div class="tier-price">$0 forever</div>
             <ul class="tier-list">
               <li>Zero-dependency <code>wisemem</code> CLI &amp; <code>./sim-log</code></li>
               <li><code>wisemem scan</code> &amp; <code>wisemem-agent prune</code></li>
               <li>Zero-noise hooks for 15+ coding agents</li>
-              <li>Local stdio <code>wisemem-mcp --read-only</code></li>
+              <li>Official MCP Registry stdio <code>wisemem-mcp --read-only</code></li>
               <li>Self-hostable <code>wisemem-server</code> + GitHub Action</li>
             </ul>
-            <a class="btn" href="https://github.com/skyzer/wise-memory-self-improvement-memory">Install via pip / uvx</a>
+            <a class="btn" href="https://pypi.org/project/wisemem/">Install from PyPI</a>
           </article>
 
           <article class="tier-card featured">
@@ -463,7 +676,7 @@
               <li>Bidirectional CAS sync (<code>wisemem-agent sync</code>)</li>
               <li>Cross-repo <code>/v1/orgs/{org}/why</code> &amp; <code>/dead-ends</code></li>
               <li>GitHub App &ldquo;Wise Check&rdquo; (aggregate-only on opted-in public PRs)</li>
-              <li>Model-Upgrade Workbench with separate manual triage &amp; test evidence</li>
+              <li>Model-Upgrade Workbench separating manual triage &amp; test proof</li>
               <li>Stateless read-only Remote MCP (<code>POST /mcp</code>)</li>
             </ul>
             <a class="btn btn-primary" href="docs/cloud.html">Explore Cloud Architecture</a>
@@ -472,13 +685,13 @@
           <article class="tier-card">
             <span class="badge badge-slate">Self-Managed Enterprise</span>
             <h3>Deploy <code>cloud/</code> Anywhere</h3>
-            <div class="tier-price">Docker / Railway</div>
+            <div class="tier-price">Docker / Cloudflare</div>
             <ul class="tier-list">
               <li>Standalone FastAPI package (<code>wisemem-saas</code>)</li>
               <li>SQLite WAL or PostgreSQL (composite tenant FKs)</li>
               <li>Scoped read / write / admin SHA-256 API keys</li>
               <li>Durable webhook replay/dedup inbox (GitHub &amp; Stripe)</li>
-              <li>Sandboxed Public Repo Grader &amp; SVG badge service</li>
+              <li>Edge Public Repo Grader &amp; SVG badge Worker + D1</li>
             </ul>
             <a class="btn" href="docs/cloud.html#self-host">View Deploy Guide</a>
           </article>
@@ -489,13 +702,14 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>Wise Memory (<code>wisemem</code>) · MIT License · Canonical: <code>https://wisemem.ai</code></div>
+      <div>Wise Memory (<code>wisemem</code> v1.1.0) · MIT License · Canonical: <code>https://wisemem.ai</code></div>
       <div class="footer-links">
         <a href="docs/faq.html">FAQ</a>
         <a href="docs/benchmark.html">Benchmarks</a>
         <a href="docs/prune.html">Prune &amp; Upgrades</a>
         <a href="docs/cloud.html">Cloud</a>
         <a href="llms.txt">llms.txt</a>
+        <a href="https://pypi.org/project/wisemem/">PyPI</a>
         <a href="https://github.com/skyzer/wise-memory-self-improvement-memory">GitHub</a>
       </div>
     </div>

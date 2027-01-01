@@ -61,17 +61,17 @@ def _render_svg(data: dict, *, theme: str) -> str:
         pill_bg = "#064e3b"
         pill_fg = "#6ee7b7"
     else:
-        bg = "#ffffff"
-        card = "#f8fafc"
-        border = "#e2e8f0"
-        fg = "#0f172a"
-        muted = "#475569"
-        bar_bg = "#e2e8f0"
-        accent_green = "#059669"
-        accent_amber = "#d97706"
-        accent_slate = "#64748b"
-        pill_bg = "#d1fae5"
-        pill_fg = "#065f46"
+        bg = "#fcfbf8"
+        card = "#f6f3ec"
+        border = "#d5ccbc"
+        fg = "#161513"
+        muted = "#5d574c"
+        bar_bg = "#e8e1d4"
+        accent_green = "#156b4e"
+        accent_amber = "#8f4e0a"
+        accent_slate = "#6c665b"
+        pill_bg = "#e3f2ec"
+        pill_fg = "#156b4e"
 
     max_bytes = max(clean_all, clean_why, flag_all, flag_why, 1)
     bar_x = 270

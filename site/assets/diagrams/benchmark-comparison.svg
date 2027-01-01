@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="464" viewBox="0 0 1080 464" role="img" aria-labelledby="title desc">
+  <title id="title">Wise Memory Empirical Benchmark Graphic — 86 Isolated Live Agent Trials</title>
+  <desc id="desc">Three-panel empirical comparison from docs/BENCHMARK.md (86 isolated codex exec trials on gpt-6.1-terra: 38 initial-prompt pre_edit briefed trials, 38 unbriefed controls, and 10 manual wisemem why lookups): Panel A Track 3 proprietary held-out CI pass 40% to 100%, regression failures 60% to 0%, single-run pass 20% to 90%, tokens -19.7%; Panel B real OpenClaw PR #213381 target pass 50% to 100%, timeouts 50% to 0%, shell calls -44.4%, tokens -24.2%; Panel C Track 1 proportional scale showing manual wisemem why added +23.0% tokens and +80.0% shell calls vs initial-prompt pre-edit briefing cutting -9.5% tokens and -23.3% shell calls.</desc>
+
+  <!-- Outer Frame -->
+  <rect width="1080" height="464" rx="8" fill="#FCFBF8" stroke="#D5CCBC" stroke-width="1.25"/>
+  <rect x="0" y="0" width="1080" height="58" rx="8" fill="#F1ECE1"/>
+  <rect x="0" y="46" width="1080" height="12" fill="#F1ECE1"/>
+  <line x1="0" y1="58" x2="1080" y2="58" stroke="#D5CCBC" stroke-width="1"/>
+  <text x="24" y="25" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">FIG. 05 · EMPIRICAL BENCHMARK SUMMARY (86 ISOLATED CODEX EXEC TRIALS)</text>
+  <text x="24" y="45" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="16.5" font-weight="700">Before vs. After Wise Memory — Including Where Forced Lookups Hurt</text>
+
+  <!-- Legend top-right -->
+  <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="600">
+    <rect x="698" y="20" width="11" height="11" rx="2" fill="#C9BFA9"/>
+    <text x="715" y="29" fill="#3C3933">Baseline</text>
+    <rect x="784" y="20" width="11" height="11" rx="2" fill="#156B4E"/>
+    <text x="801" y="29" fill="#156B4E">Initial-Prompt Brief</text>
+    <rect x="948" y="20" width="11" height="11" rx="2" fill="#A82D1A"/>
+    <text x="965" y="29" fill="#A82D1A">Hurt / Trap</text>
+  </g>
+
+  <!-- ===== PANEL A: Track 3 Proprietary Held-Out CI (x: 24..352) ===== -->
+  <rect x="24" y="76" width="328" height="332" rx="6" fill="#FFFFFF" stroke="#DDD6C8" stroke-width="1.15"/>
+  <text x="42" y="100" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">PANEL A · TRACK 3 (n = 20)</text>
+  <text x="42" y="120" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="14.5" font-weight="700">Proprietary Held-Out CI Rules</text>
+  <line x1="42" y1="132" x2="334" y2="132" stroke="#ECE6DA"/>
+
+  <!-- Metric 1: Held-Out CI Pass -->
+  <text x="42" y="155" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Held-Out CI Pass Rate</text>
+  <text x="334" y="155" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">40% -&gt; 100% (+60pp)</text>
+  <rect x="42" y="163" width="292" height="10" rx="3" fill="#F1ECE1"/>
+  <rect x="42" y="163" width="117" height="10" rx="3" fill="#C9BFA9"/>
+  <rect x="42" y="177" width="292" height="12" rx="3" fill="#156B4E"/>
+
+  <!-- Metric 2: Tracked Regression Failure (lower is better) -->
+  <text x="42" y="213" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Tracked Regression Failures</text>
+  <text x="334" y="213" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">60% -&gt; 0% (-60pp)</text>
+  <rect x="42" y="221" width="292" height="10" rx="3" fill="#F1ECE1"/>
+  <rect x="42" y="221" width="175" height="10" rx="3" fill="#A82D1A"/>
+  <rect x="42" y="235" width="292" height="12" rx="3" fill="#F1ECE1"/>
+  <rect x="42" y="235" width="5" height="12" rx="2" fill="#156B4E"/>
+  <text x="54" y="245" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">0.0% regressions</text>
+
+  <!-- Metric 3: Single-Test-Run Pass -->
+  <text x="42" y="271" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Pass in &lt;=1 unittest cmd</text>
+  <text x="334" y="271" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">20% -&gt; 90% (+70pp)</text>
+  <rect x="42" y="279" width="292" height="10" rx="3" fill="#F1ECE1"/>
+  <rect x="42" y="279" width="58" height="10" rx="3" fill="#C9BFA9"/>
+  <rect x="42" y="293" width="292" height="12" rx="3" fill="#F1ECE1"/>
+  <rect x="42" y="293" width="263" height="12" rx="3" fill="#156B4E"/>
+
+  <!-- Bottom stat chips in Panel A -->
+  <rect x="42" y="324" width="140" height="66" rx="5" fill="#E3F2EC" stroke="#9ED0BD"/>
+  <text x="54" y="350" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" font-weight="700">-19.7%</text>
+  <text x="54" y="368" fill="#3C3933" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5">Total tokens</text>
+  <text x="54" y="381" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">106.5k -&gt; 85.6k</text>
+
+  <rect x="194" y="324" width="140" height="66" rx="5" fill="#E3F2EC" stroke="#9ED0BD"/>
+  <text x="206" y="350" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="18" font-weight="700">-33.3%</text>
+  <text x="206" y="368" fill="#3C3933" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5">Shell calls</text>
+  <text x="206" y="381" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">3.6 -&gt; 2.4 (-9.2% time)</text>
+
+  <!-- ===== PANEL B: Real OpenClaw PR #213381 Replay (x: 376..704) ===== -->
+  <rect x="376" y="76" width="328" height="332" rx="6" fill="#FFFFFF" stroke="#DDD6C8" stroke-width="1.15"/>
+  <text x="394" y="100" fill="#1F4E79" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">PANEL B · REAL OSS REPLAY (396k&#9733;)</text>
+  <text x="394" y="120" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="14.5" font-weight="700">openclaw/openclaw #213381</text>
+  <line x1="394" y1="132" x2="686" y2="132" stroke="#ECE6DA"/>
+
+  <!-- Target Pass -->
+  <text x="394" y="155" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Target Test Pass</text>
+  <text x="686" y="155" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">50% -&gt; 100% (+50pp)</text>
+  <rect x="394" y="163" width="292" height="10" rx="3" fill="#F1ECE1"/>
+  <rect x="394" y="163" width="146" height="10" rx="3" fill="#C9BFA9"/>
+  <rect x="394" y="177" width="292" height="12" rx="3" fill="#156B4E"/>
+
+  <!-- Shell calls -->
+  <text x="394" y="213" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Shell Calls (Completed)</text>
+  <text x="686" y="213" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">18 -&gt; 10 (-44.4%)</text>
+  <rect x="394" y="221" width="292" height="10" rx="3" fill="#F1ECE1"/>
+  <rect x="394" y="221" width="292" height="10" rx="3" fill="#C9BFA9"/>
+  <rect x="394" y="235" width="292" height="12" rx="3" fill="#F1ECE1"/>
+  <rect x="394" y="235" width="162" height="12" rx="3" fill="#156B4E"/>
+
+  <!-- Total Tokens -->
+  <text x="394" y="271" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11.5" font-weight="700">Total Tokens (Completed)</text>
+  <text x="686" y="271" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">1.26M -&gt; 955k (-24.2%)</text>
+  <rect x="394" y="279" width="292" height="10" rx="3" fill="#F1ECE1"/>
+  <rect x="394" y="279" width="292" height="10" rx="3" fill="#C9BFA9"/>
+  <rect x="394" y="293" width="292" height="12" rx="3" fill="#F1ECE1"/>
+  <rect x="394" y="293" width="221" height="12" rx="3" fill="#156B4E"/>
+
+  <!-- Honest CI Caveat Callout inside Panel B -->
+  <rect x="394" y="324" width="292" height="66" rx="5" fill="#FAF0DE" stroke="#E0BF8A"/>
+  <text x="406" y="343" fill="#8F4E0A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">HONEST CAVEAT · TIME 177.8s -&gt; 150.2s</text>
+  <text x="406" y="360" fill="#3C3933" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5">Timeouts dropped 50% -&gt; 0%, yet 1 of 2 briefed</text>
+  <text x="406" y="375" fill="#3C3933" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5">trials still regressed preflight -&gt; keep CI gate!</text>
+
+  <!-- ===== PANEL C: What Hurt vs Initial-Prompt Briefing (Track 1, x: 728..1056) ===== -->
+  <rect x="728" y="76" width="328" height="332" rx="6" fill="#FFFFFF" stroke="#DDD6C8" stroke-width="1.15"/>
+  <text x="744" y="100" fill="#A82D1A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">PANEL C · WHAT HURT (TRACK 1, n = 30)</text>
+  <text x="744" y="120" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="14.5" font-weight="700">Manual CLI Lookup vs. Briefing</text>
+  <line x1="744" y1="132" x2="1040" y2="132" stroke="#ECE6DA"/>
+
+  <!-- Proportional diverging bar axis at x = 900 (strict linear scale: 1.2 px per 1%) -->
+  <text x="900" y="151" text-anchor="middle" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">0% vs. baseline (linear scale: 1.2 px / 1%)</text>
+  <line x1="900" y1="158" x2="900" y2="310" stroke="#161513" stroke-width="1.1" stroke-dasharray="3 3"/>
+
+  <!-- Row 1: Manual wisemem why -> Total Tokens +23.0% (23.0 * 1.2 = 27.6px) -->
+  <text x="744" y="177" fill="#A82D1A" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5" font-weight="700">Manual why</text>
+  <text x="744" y="190" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">Total tokens</text>
+  <rect x="900" y="170" width="27.6" height="15" rx="3" fill="#A82D1A"/>
+  <text x="934" y="181" fill="#A82D1A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">+23.0%</text>
+
+  <!-- Row 2: Manual wisemem why -> Shell Calls +80.0% (80.0 * 1.2 = 96px) -->
+  <text x="744" y="216" fill="#A82D1A" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5" font-weight="700">Manual why</text>
+  <text x="744" y="229" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">Shell calls</text>
+  <rect x="900" y="209" width="96" height="15" rx="3" fill="#A82D1A"/>
+  <text x="1001" y="220" fill="#A82D1A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">+80.0%</text>
+
+  <!-- Row 3: Initial-prompt pre-edit briefing -> Total Tokens -9.5% (9.5 * 1.2 = 11.4px) -->
+  <text x="744" y="256" fill="#156B4E" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5" font-weight="700">Pre-edit brief</text>
+  <text x="744" y="269" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">Total tokens</text>
+  <rect x="888.6" y="249" width="11.4" height="15" rx="3" fill="#156B4E"/>
+  <text x="883" y="260" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">-9.5%</text>
+
+  <!-- Row 4: Initial-prompt pre-edit briefing -> Shell Calls -23.3% (23.3 * 1.2 = 27.96px) -->
+  <text x="744" y="295" fill="#156B4E" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5" font-weight="700">Pre-edit brief</text>
+  <text x="744" y="308" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">Shell calls</text>
+  <rect x="872.04" y="288" width="27.96" height="15" rx="3" fill="#156B4E"/>
+  <text x="866" y="299" text-anchor="end" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10" font-weight="700">-23.3%</text>
+
+  <!-- Design Lesson Box inside Panel C -->
+  <rect x="744" y="324" width="296" height="66" rx="5" fill="#F6F3EC" stroke="#D5CCBC"/>
+  <text x="756" y="343" fill="#161513" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.5" font-weight="700">DESIGN LESSON -> RISK-ONLY 0 B HOOKS</text>
+  <text x="756" y="360" fill="#3C3933" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5">Never force manual CLI lookups on clean files.</text>
+  <text x="756" y="375" fill="#3C3933" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="10.5">Surface traps only when a file is actually flagged.</text>
+
+  <!-- Footer -->
+  <line x1="0" y1="424" x2="1080" y2="424" stroke="#D5CCBC" stroke-width="1"/>
+  <text x="24" y="442" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8">Source: docs/BENCHMARK.md (gpt-6.1-terra; Parts 1-2 injected pre_edit briefing into initial prompt across 38/86 briefed trials).</text>
+  <text x="24" y="456" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9.8">Live risk-only hook latency and byte overhead (0 B clean / 796 B flagged) are measured separately in benchmarks/benchmark_hooks.py.</text>
+</svg>

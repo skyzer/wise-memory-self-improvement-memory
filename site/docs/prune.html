@@ -43,6 +43,15 @@
     </div>
 
     <h2>Step 1 — Audit instruction files &amp; kept model drift</h2>
+    <figure class="figure-plate figure-plate-clean diagram-plate">
+      <div class="diagram-scroll">
+        <img class="figure-img" src="../assets/diagrams/activity-lifecycle.svg" width="1080" height="400" alt="Five-stage experiment lifecycle and model-upgrade pruning diagram showing strict separation between human triage and test-measured reverification">
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-num">FIG. 04 · LIFECYCLE &amp; PRUNING</span>
+        <span><a class="diagram-link" href="../assets/diagrams/activity-lifecycle.svg">Open full SVG</a></span>
+      </figcaption>
+    </figure>
     <pre><code># Read-only audit of instruction bloat &amp; cross-model workarounds
 wisemem-agent prune
 

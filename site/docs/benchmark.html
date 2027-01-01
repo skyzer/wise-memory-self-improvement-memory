@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Benchmarks (86 Live Trials + 10 Real Repos) — Wise Memory</title>
-  <meta name="description" content="Full empirical benchmarks for Wise Memory across 86 isolated codex exec trials (16 real public OSS replays + 70 controlled fixtures) and 10 real repository scans.">
+  <meta name="description" content="Full empirical benchmarks for Wise Memory across 86 isolated codex exec trials (16 real public OSS replays + 70 trials across 10 controlled fixtures) and 10 real repository scans.">
   <link rel="canonical" href="https://wisemem.ai/docs/benchmark">
   <link rel="stylesheet" href="../styles.css">
   <script src="../app.js" defer></script>
@@ -39,6 +39,15 @@
     </p>
 
     <h2>Part 1 — Real Public OSS Reverted PRs (16 Live Trials)</h2>
+    <figure class="figure-plate figure-plate-clean diagram-plate">
+      <div class="diagram-scroll">
+        <img class="figure-img" src="../assets/diagrams/benchmark-comparison.svg" width="1080" height="464" alt="Three-panel benchmark summary showing Track 3 held-out CI gains, OpenClaw PR #213381 token and shell-call reductions, and Track 1 manual wisemem why overhead vs initial-prompt pre-edit briefing">
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-num">FIG. 05 · 86-TRIAL COMPARISON</span>
+        <span><a class="diagram-link" href="../assets/diagrams/benchmark-comparison.svg">Open full SVG</a></span>
+      </figcaption>
+    </figure>
     <p>
       Each replay starts at the exact parent commit before a historically reverted PR, runs the selected target test file plus
       designated held-out regression test file via Vitest (<code>--reporter=json</code>) or <code>pytest</code>, and compares
@@ -266,10 +275,15 @@
       real CLI subprocess runs with <code>--no-home-config</code>, CPython 3.15.3 on macOS arm64, saved verbatim in
       <code>benchmarks/results/hooks_benchmark.json</code>):
     </p>
-    <picture>
-      <source media="(prefers-color-scheme: light)" srcset="../assets/benchmark-light.svg">
-      <img class="benchmark-chart" src="../assets/benchmark-dark.svg" alt="Wise Memory v1.1.0 risk-only hook stdout byte overhead on a 200-attempt store: 0 B on clean files (-100.00%) and 796 B on flagged files (-80.09% vs capped all-mode, -82.02% vs standalone wisemem why).">
-    </picture>
+    <figure class="figure-plate figure-plate-clean diagram-plate">
+      <div class="diagram-scroll">
+        <img class="benchmark-chart" src="../assets/benchmark-light.svg" width="860" height="398" alt="Wise Memory v1.1.0 risk-only hook stdout byte overhead on a 200-attempt store: 0 B on clean files (-100.00%) and 796 B on flagged files (-80.09% vs capped all-mode, -82.02% vs standalone wisemem why).">
+      </div>
+      <figcaption class="figure-caption">
+        <span class="figure-num">FIG. 05B · LIVE HOOK BYTE OVERHEAD</span>
+        <span>Measured separately in <code>benchmarks/benchmark_hooks.py</code> · <a class="diagram-link" href="../assets/benchmark-light.svg">Open full SVG</a></span>
+      </figcaption>
+    </figure>
     <div class="table-wrap">
       <table>
         <thead>
@@ -310,7 +324,7 @@
 
     <h2>Honest Limitations</h2>
     <ul>
-      <li><strong>Initial-prompt injection in Parts 1&ndash;2; separate live hook timing in Part 4:</strong> The 86 coding-agent trials injected <code>pre_edit</code> output directly into the initial prompt; <code>benchmarks/benchmark_hooks.py</code> separately measures live hook latency and exact byte overhead.</li>
+      <li><strong>Initial-prompt injection in Parts 1&ndash;2; separate live hook timing in Part 4:</strong> Across the 86 coding-agent trials (38 briefed trials, 38 controls, and 10 manual lookups), the 38 briefed trials injected <code>pre_edit</code> output directly into the initial prompt; <code>benchmarks/benchmark_hooks.py</code> separately measures live hook latency and exact byte overhead.</li>
       <li><strong>Curated author notes:</strong> Trials used disciplined author <code>dropped_note</code> descriptions; omitted or vague notes deliver less signal.</li>
       <li><strong>Single model &amp; small <code>n</code>:</strong> Measured on <code>gpt-6.1-terra</code> on 2026-12-10; results on other models or reasoning budgets will vary.</li>
       <li><strong>CI gate still required:</strong> 1 of 2 briefed OpenClaw trials still regressed a preflight test—always keep <code>wisemem check &lt;attempt&gt; --fail-on-regression</code> in CI.</li>
