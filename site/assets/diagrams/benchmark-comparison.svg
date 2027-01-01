@@ -7,7 +7,7 @@
   <rect x="0" y="0" width="1080" height="58" rx="8" fill="#F1ECE1"/>
   <rect x="0" y="46" width="1080" height="12" fill="#F1ECE1"/>
   <line x1="0" y1="58" x2="1080" y2="58" stroke="#D5CCBC" stroke-width="1"/>
-  <text x="24" y="25" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">FIG. 05 · EMPIRICAL BENCHMARK SUMMARY (86 ISOLATED CODEX EXEC TRIALS)</text>
+  <text x="24" y="25" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">EMPIRICAL BENCHMARK SUMMARY (86 ISOLATED CODEX EXEC TRIALS)</text>
   <text x="24" y="45" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="16.5" font-weight="700">Before vs. After Wise Memory — Including Where Forced Lookups Hurt</text>
 
   <!-- Legend top-right -->

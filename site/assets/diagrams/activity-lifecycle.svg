@@ -17,13 +17,23 @@
   <rect x="0" y="0" width="1080" height="54" rx="8" fill="#F1ECE1"/>
   <rect x="0" y="42" width="1080" height="12" fill="#F1ECE1"/>
   <line x1="0" y1="54" x2="1080" y2="54" stroke="#D5CCBC" stroke-width="1"/>
-  <text x="24" y="25" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">FIG. 04 · EXPERIMENT &amp; MODEL-UPGRADE LIFECYCLE</text>
+  <text x="24" y="25" fill="#5D574C" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="600" letter-spacing="1.2">EXPERIMENT &amp; MODEL-UPGRADE LIFECYCLE</text>
   <text x="24" y="43" fill="#161513" font-family="Georgia,'Times New Roman',serif" font-size="16" font-weight="700">From Pre-Run Prediction to Safe Model-Upgrade Pruning</text>
+
+  <!-- Animated lifecycle pulses rendered behind stage boxes and label pills (60fps SMIL) -->
+  <g aria-hidden="true">
+    <circle r="4.2" fill="#1F4E79" stroke="#FCFBF8" stroke-width="1.2">
+      <animateMotion dur="5.5s" repeatCount="indefinite" path="M 206 137 L 874 137"/>
+    </circle>
+    <circle r="4.2" fill="#8F4E0A" stroke="#FCFBF8" stroke-width="1.2">
+      <animateMotion dur="3.6s" begin="1.2s" repeatCount="indefinite" path="M 965 190 L 965 224 L 680 224 L 680 242"/>
+    </circle>
+  </g>
 
   <!-- Top Row: 5 Lifecycle Stages (y: 80..190) -->
   <!-- Stage 01 -->
   <rect x="24" y="84" width="182" height="106" rx="6" fill="#FFFFFF" stroke="#161513" stroke-width="1.3"/>
-  <text x="38" y="106" fill="#1F4E79" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">01 · PREDICT</text>
+  <text x="38" y="106" fill="#1F4E79" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">PREDICT</text>
   <text x="38" y="126" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">Declare Hypothesis</text>
   <text x="38" y="145" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">Record files + target</text>
   <text x="38" y="160" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">cases before tests run.</text>
@@ -33,7 +43,7 @@
 
   <!-- Stage 02 -->
   <rect x="234" y="84" width="182" height="106" rx="6" fill="#FFFFFF" stroke="#161513" stroke-width="1.3"/>
-  <text x="248" y="106" fill="#1F4E79" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">02 · RUN SUITE</text>
+  <text x="248" y="106" fill="#1F4E79" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">RUN SUITE</text>
   <text x="248" y="126" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">Baseline vs Candidate</text>
   <text x="248" y="145" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">Run pytest, Vitest, go</text>
   <text x="248" y="160" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">test, or node --test.</text>
@@ -43,7 +53,7 @@
 
   <!-- Stage 03 -->
   <rect x="444" y="84" width="188" height="106" rx="6" fill="#1B1A18" stroke="#161513" stroke-width="1.3"/>
-  <text x="458" y="106" fill="#E8C68E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">03 · MEASURE &amp; DIFF</text>
+  <text x="458" y="106" fill="#E8C68E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">MEASURE &amp; DIFF</text>
   <text x="458" y="126" fill="#F3EFE6" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">Compute Case Delta</text>
   <text x="458" y="145" fill="#D5CCBC" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">Exact fixed, missed &amp;</text>
   <text x="458" y="160" fill="#D5CCBC" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">regressed + SHA hashes.</text>
@@ -53,7 +63,7 @@
 
   <!-- Stage 04 -->
   <rect x="660" y="84" width="186" height="106" rx="6" fill="#E3F2EC" stroke="#156B4E" stroke-width="1.4"/>
-  <text x="674" y="106" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">04 · STAMP &amp; FILE</text>
+  <text x="674" y="106" fill="#156B4E" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">STAMP &amp; FILE</text>
   <text x="674" y="126" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">Keep or Drop + Model</text>
   <text x="674" y="145" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">Auto-stamps harness &amp;</text>
   <text x="674" y="160" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">active model in ./sim-log.</text>
@@ -63,7 +73,7 @@
 
   <!-- Stage 05 -->
   <rect x="874" y="84" width="182" height="106" rx="6" fill="#FAF0DE" stroke="#8F4E0A" stroke-width="1.4"/>
-  <text x="888" y="106" fill="#8F4E0A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">05 · EVOLVE &amp; PRUNE</text>
+  <text x="888" y="106" fill="#8F4E0A" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" font-weight="700">EVOLVE &amp; PRUNE</text>
   <text x="888" y="126" fill="#161513" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="12.5" font-weight="700">Model Upgrade Audit</text>
   <text x="888" y="145" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">Detect stale workarounds</text>
   <text x="888" y="160" fill="#3E3B35" font-family="ui-sans-serif,-apple-system,sans-serif" font-size="11">when model changes.</text>

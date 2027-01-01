@@ -149,16 +149,19 @@
           </div>
 
           <figure class="figure-plate">
-            <img
-              class="figure-img"
-              src="assets/illustrations/hero-workbench.webp"
-              width="1600"
-              height="1200"
-              alt="Technical architectural illustration of three model prisms feeding a blueprint tape through a mechanical caliper gate past pinned rejected red gears into an indexed experiment archive box"
-              loading="eager"
-            >
+            <picture>
+              <source srcset="assets/illustrations/hero-workbench-static.webp" media="(prefers-reduced-motion: reduce)">
+              <img
+                class="figure-img"
+                src="assets/illustrations/hero-workbench.webp"
+                width="1280"
+                height="960"
+                alt="Animated technical architectural illustration of three model prisms feeding a blueprint tape through a brass vernier caliper gate past pinned rejected red gears into an indexed experiment archive box"
+                loading="eager"
+              >
+            </picture>
             <figcaption class="figure-caption">
-              <span class="figure-num">FIG. 01 · EXPERIMENT LEDGER</span>
+              <span class="figure-num">EXPERIMENT LEDGER</span>
               <span>Cross-model handoff across a test-measured caliper gate: rejected edits pinned, verified proofs filed in <code>./sim-log</code>.</span>
             </figcaption>
           </figure>
@@ -194,7 +197,7 @@
     <section id="problem" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">01 · Why Model Switching Breaks Agent Memory</div>
+          <div class="section-kicker">Why Model Switching Breaks Agent Memory</div>
           <h2>Chat memory remembers what was said. It forgets why a patch was thrown away.</h2>
           <p>
             Every time a coding agent abandons a broken attempt—or you switch from Claude to Codex to Gemini—the dropped
@@ -204,16 +207,19 @@
         </div>
 
         <figure class="figure-plate">
-          <img
-            class="figure-img"
-            src="assets/illustrations/model-switch-contrast.webp"
-            width="1600"
-            height="900"
-            alt="Split architectural diptych: on the left, a mechanical arm repeatedly drops the same cracked red gear into a clockwork engine overflowing a wastebasket; on the right, a brass interlock pin blocks the cracked gear while an indexed card guides a green calibrated gear into place"
-            loading="lazy"
-          >
+          <picture>
+            <source srcset="assets/illustrations/model-switch-contrast-static.webp" media="(prefers-reduced-motion: reduce)">
+            <img
+              class="figure-img"
+              src="assets/illustrations/model-switch-contrast.webp"
+              width="1280"
+              height="722"
+              alt="Animated split architectural diptych: on the left, a mechanical arm repeatedly drops the same cracked red gear into a clockwork engine overflowing a wastebasket; on the right, a brass interlock pin deflects the cracked gear while an indexed card guides a green calibrated gear into place"
+              loading="lazy"
+            >
+          </picture>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 02 · BLIND RETRY VS. TEST-MEASURED INTERLOCK</span>
+            <span class="figure-num">BLIND RETRY VS. TEST-MEASURED INTERLOCK</span>
             <span>Left: unrecorded discards repeat across sessions &amp; model swaps. Right: flagged files trigger a targeted stop-pin before edit.</span>
           </figcaption>
         </figure>
@@ -249,8 +255,7 @@
     <section id="workflow" class="section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">02 · Architecture &amp; Activity Diagrams</div>
-          <h2>Zero bytes when clean. Surgical warning when a file is flagged.</h2>
+          <h2>Architecture &amp; Activity Diagrams</h2>
           <p>
             Our benchmark proved that forcing agents to run manual lookup commands when tests are already local adds
             <strong>+23.0% tokens</strong> and <strong>+80.0% shell calls</strong>. Wise Memory flips the control flow:
@@ -260,35 +265,41 @@
 
         <figure class="figure-plate figure-plate-clean">
           <div class="diagram-scroll">
-            <img
-              class="figure-img"
-              src="assets/diagrams/activity-risk-gate.svg"
-              width="1080"
-              height="580"
-              alt="Four-swimlane UML activity diagram showing Coding Agent, wisemem-agent Hook Guard, isolated ./sim-log store, and Tests and CI Gate, with a 0-byte clean path and a 796-byte flagged trap path feeding into wisemem check --fail-on-regression"
-              loading="lazy"
-            >
+            <picture>
+              <source srcset="assets/diagrams/activity-risk-gate-static.svg" media="(prefers-reduced-motion: reduce)">
+              <img
+                class="figure-img"
+                src="assets/diagrams/activity-risk-gate.svg"
+                width="1080"
+                height="580"
+                alt="Four-swimlane UML activity diagram showing Coding Agent, wisemem-agent Hook Guard, isolated ./sim-log store, and Tests and CI Gate, with a 0-byte clean path and a 796-byte flagged trap path feeding into wisemem check --fail-on-regression"
+                loading="lazy"
+              >
+            </picture>
           </div>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 03 · RISK-ONLY HOOK &amp; CI GATE</span>
-            <span>Scroll horizontally on narrow screens · <a class="diagram-link" href="assets/diagrams/activity-risk-gate.svg">Open full SVG</a></span>
+            <span class="figure-num">RISK-ONLY HOOK &amp; CI GATE</span>
+            <span>Scroll horizontally on narrow screens · <a class="diagram-link" href="assets/diagrams/activity-risk-gate.svg">Open full SVG</a> · <a class="diagram-link" href="assets/diagrams/activity-risk-gate-static.svg">Static SVG</a></span>
           </figcaption>
         </figure>
 
         <figure class="figure-plate figure-plate-clean diagram-plate" id="quickstart">
           <div class="diagram-scroll">
-            <img
-              class="figure-img"
-              src="assets/diagrams/activity-lifecycle.svg"
-              width="1080"
-              height="400"
-              alt="Five-stage experiment and model-upgrade lifecycle diagram from Predict, Run Suite, Measure and Diff, Stamp and File, to Evolve and Prune, highlighting the hard invariant separating human triage from test-measured reverification"
-              loading="lazy"
-            >
+            <picture>
+              <source srcset="assets/diagrams/activity-lifecycle-static.svg" media="(prefers-reduced-motion: reduce)">
+              <img
+                class="figure-img"
+                src="assets/diagrams/activity-lifecycle.svg"
+                width="1080"
+                height="400"
+                alt="Five-stage experiment and model-upgrade lifecycle diagram from Predict, Run Suite, Measure and Diff, Stamp and File, to Evolve and Prune, highlighting the hard invariant separating human triage from test-measured reverification"
+                loading="lazy"
+              >
+            </picture>
           </div>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 04 · LIFECYCLE &amp; SAFE PRUNING</span>
-            <span>Scroll horizontally on narrow screens · <a class="diagram-link" href="assets/diagrams/activity-lifecycle.svg">Open full SVG</a></span>
+            <span class="figure-num">LIFECYCLE &amp; SAFE PRUNING</span>
+            <span>Scroll horizontally on narrow screens · <a class="diagram-link" href="assets/diagrams/activity-lifecycle.svg">Open full SVG</a> · <a class="diagram-link" href="assets/diagrams/activity-lifecycle-static.svg">Static SVG</a></span>
           </figcaption>
         </figure>
 
@@ -329,7 +340,7 @@
     <section id="benchmarks" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">03 · Empirical Data (Unedited)</div>
+          <div class="section-kicker">Empirical Data (Unedited)</div>
           <h2>Measured across 86 live trials — including what hurt.</h2>
           <p>
             Every figure below comes verbatim from <a href="docs/benchmark.html"><code>docs/BENCHMARK.md</code></a> and
@@ -350,7 +361,7 @@
             >
           </div>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 05 · 86-TRIAL EMPIRICAL COMPARISON</span>
+            <span class="figure-num">86-TRIAL EMPIRICAL COMPARISON</span>
             <span>Parts 1&ndash;2 injected <code>pre_edit</code> briefing into the initial prompt · <a class="diagram-link" href="assets/diagrams/benchmark-comparison.svg">Open full SVG</a></span>
           </figcaption>
         </figure>
@@ -367,7 +378,7 @@
             >
           </div>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 05B · LIVE HOOK BYTE OVERHEAD</span>
+            <span class="figure-num">LIVE HOOK BYTE OVERHEAD</span>
             <span>Measured separately in <code>benchmarks/benchmark_hooks.py</code> · <a class="diagram-link" href="assets/benchmark-light.svg">Open full SVG</a></span>
           </figcaption>
         </figure>
@@ -436,7 +447,7 @@
     <section id="coexistence" class="section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">04 · Strict Coexistence</div>
+          <div class="section-kicker">Strict Coexistence</div>
           <h2>Sits beside every memory stack. Replaces none of them.</h2>
           <p>
             Keep your agent&rsquo;s semantic, episodic, or knowledge-graph memory completely untouched. Core <code>wisemem</code>
@@ -446,16 +457,19 @@
         </div>
 
         <figure class="figure-plate">
-          <img
-            class="figure-img"
-            src="assets/illustrations/coexistence-desk.webp"
-            width="1600"
-            height="900"
-            alt="Isometric architectural illustration of a researcher's workbench with untouched cloth-bound memory notebooks and a cobalt knowledge-graph pinboard on the left, cleanly separated from a metal-bound laboratory experiment ledger case with caliper and stamped specimen cards on the right"
-            loading="lazy"
-          >
+          <picture>
+            <source srcset="assets/illustrations/coexistence-desk-static.webp" media="(prefers-reduced-motion: reduce)">
+            <img
+              class="figure-img"
+              src="assets/illustrations/coexistence-desk.webp"
+              width="1280"
+              height="722"
+              alt="Animated isometric architectural illustration of a researcher's workbench with untouched cloth-bound memory notebooks and a cobalt knowledge-graph pinboard on the left, cleanly separated from an active metal-bound laboratory experiment ledger case with caliper and inspection stamp on the right"
+              loading="lazy"
+            >
+          </picture>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 06 · STRICT STORE ISOLATION</span>
+            <span class="figure-num">STRICT STORE ISOLATION</span>
             <span>Left: existing memory stacks (<code>MEMORY.md</code>, Mem0, Honcho, Zep, Letta) stay untouched. Right: isolated <code>./sim-log</code> experiment ledger.</span>
           </figcaption>
         </figure>
@@ -535,7 +549,7 @@
     <section id="grader" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">05 · Live Edge Instrument</div>
+          <div class="section-kicker">Live Edge Instrument</div>
           <h2>Public Repo Grader &amp; Day-1 Scanner</h2>
           <p>
             Inspect revert history, repeat-fix hotspots, model/prompt churn, and detected test runners on any public GitHub
@@ -593,7 +607,7 @@
     <section id="workbench" class="section">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">06 · Model-Upgrade Workbench</div>
+          <div class="section-kicker">Model-Upgrade Workbench</div>
           <h2>Separate human triage from test-measured proof.</h2>
           <p>
             When you upgrade models, Wise Memory flags kept workarounds recorded under earlier models that still need a
@@ -629,7 +643,7 @@
     <section id="pricing" class="section section-tinted">
       <div class="container">
         <div class="section-head">
-          <div class="section-kicker">07 · Deterministic CI &amp; Open-Core Stack</div>
+          <div class="section-kicker">Deterministic CI &amp; Open-Core Stack</div>
           <h2>Prompt hints help. Deterministic CI gates hold the line.</h2>
           <p>
             Core <code>wisemem</code>, coding-agent hooks, local stdio MCP (<code>io.github.skyzer/wisemem</code>),
@@ -639,16 +653,19 @@
         </div>
 
         <figure class="figure-plate">
-          <img
-            class="figure-img"
-            src="assets/illustrations/ci-gate-press.webp"
-            width="1600"
-            height="900"
-            alt="Swiss technical illustration of a precision brass inspection conveyor halting one red notched card at a mechanical stop-latch while green cards pass cleanly, alongside brass drafting shears trimming faded ochre tabs off a clean engineering sheet"
-            loading="lazy"
-          >
+          <picture>
+            <source srcset="assets/illustrations/ci-gate-press-static.webp" media="(prefers-reduced-motion: reduce)">
+            <img
+              class="figure-img"
+              src="assets/illustrations/ci-gate-press.webp"
+              width="1280"
+              height="722"
+              alt="Animated Swiss technical illustration of a precision brass inspection conveyor halting one red notched card at a mechanical stop-latch while green cards pass cleanly, alongside brass drafting shears snipping faded ochre tabs off a clean engineering sheet"
+              loading="lazy"
+            >
+          </picture>
           <figcaption class="figure-caption">
-            <span class="figure-num">FIG. 07 · REGRESSION LATCH &amp; EVIDENCE-BACKED PRUNING</span>
+            <span class="figure-num">REGRESSION LATCH &amp; EVIDENCE-BACKED PRUNING</span>
             <span><code>wisemem check --fail-on-regression</code> halts new regressions at merge; <code>wisemem-agent prune</code> trims proven-obsolete rules.</span>
           </figcaption>
         </figure>
